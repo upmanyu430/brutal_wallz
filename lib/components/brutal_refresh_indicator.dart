@@ -21,6 +21,7 @@ class BrutalRefreshIndicator extends StatelessWidget {
         Widget child,
         IndicatorController controller,
       ) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return AnimatedBuilder(
           animation: controller,
           builder: (BuildContext context, Widget? _) {
@@ -33,10 +34,16 @@ class BrutalRefreshIndicator extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.black, width: 4),
-                        boxShadow: const [
-                          BoxShadow(color: Colors.black, offset: Offset(4, 4)),
+                        color: isDark ? const Color(0xFF202026) : Colors.white,
+                        border: Border.all(
+                          color: isDark ? Colors.white70 : Colors.black,
+                          width: 4,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: isDark ? Colors.black87 : Colors.black,
+                            offset: const Offset(4, 4),
+                          ),
                         ],
                       ),
                       child: Row(

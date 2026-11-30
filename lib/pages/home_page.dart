@@ -126,7 +126,7 @@ class _HomePageState extends State<HomePage> {
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 200) {
+        _scrollController.position.maxScrollExtent - 200) {
       AppState.of(context, listen: false).loadMore();
     }
   }
@@ -164,9 +164,6 @@ class _HomePageState extends State<HomePage> {
       debugPrint('Error calculating cache size: $e');
     }
   }
-
-  /// User preference toggle for push notifications
-  bool notificationsEnabled = true;
 
   /// Cached asset storage size in megabytes
   double cacheSizeMb = 0.0;
@@ -325,7 +322,8 @@ class _HomePageState extends State<HomePage> {
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: isDarkModeFav ? const Color(0xFF27272A) : Colors.black,
+                    color:
+                        isDarkModeFav ? const Color(0xFF27272A) : Colors.black,
                     width: 4,
                   ),
                 ),
@@ -493,7 +491,8 @@ class _HomePageState extends State<HomePage> {
       content = GridView.builder(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 100),
+        padding:
+            const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 100),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 24,
@@ -577,11 +576,13 @@ class _HomePageState extends State<HomePage> {
                       width: 50,
                       height: 50,
                       child: BrutalButton(
-                        color: isDarkMode ? const Color(0xFF202026) : Colors.white,
-                        borderColor: isDarkMode ? Colors.white : Colors.black,
+                        color:
+                            isDarkMode ? const Color(0xFF202026) : Colors.white,
+                        borderColor: isDarkMode ? Colors.white70 : Colors.black,
                         shadowOffset: 4,
                         onTap: closeWallpaper,
-                        child: Icon(Icons.arrow_back, color: isDarkMode ? Colors.white : Colors.black),
+                        child: Icon(Icons.arrow_back,
+                            color: isDarkMode ? Colors.white : Colors.black),
                       ),
                     ),
                     Row(
@@ -592,11 +593,16 @@ class _HomePageState extends State<HomePage> {
                           width: 50,
                           height: 50,
                           child: BrutalButton(
-                            color: isDarkMode ? const Color(0xFF202026) : Colors.white,
-                            borderColor: isDarkMode ? Colors.white : Colors.black,
+                            color: isDarkMode
+                                ? const Color(0xFF202026)
+                                : Colors.white,
+                            borderColor:
+                                isDarkMode ? Colors.white70 : Colors.black,
                             shadowOffset: 4,
                             onTap: () => setState(() => isPreviewMode = true),
-                            child: Icon(Icons.remove_red_eye, color: isDarkMode ? Colors.white : Colors.black),
+                            child: Icon(Icons.remove_red_eye,
+                                color:
+                                    isDarkMode ? Colors.white : Colors.black),
                           ),
                         ),
                         // Existing Favorite button
@@ -604,13 +610,21 @@ class _HomePageState extends State<HomePage> {
                           width: 50,
                           height: 50,
                           child: BrutalButton(
-                            color: isFav ? pink : (isDarkMode ? const Color(0xFF202026) : Colors.white),
-                            borderColor: isDarkMode && !isFav ? Colors.white : Colors.black,
+                            color: isFav
+                                ? pink
+                                : (isDarkMode
+                                    ? const Color(0xFF202026)
+                                    : Colors.white),
+                            borderColor: isDarkMode && !isFav
+                                ? Colors.white70
+                                : Colors.black,
                             shadowOffset: 4,
                             onTap: () => toggleFavorite(wall),
                             child: Icon(
                               isFav ? Icons.favorite : Icons.favorite_border,
-                              color: isFav ? Colors.black : (isDarkMode ? Colors.white : Colors.black),
+                              color: isFav
+                                  ? Colors.black
+                                  : (isDarkMode ? Colors.white : Colors.black),
                             ),
                           ),
                         ),
@@ -731,7 +745,7 @@ class _HomePageState extends State<HomePage> {
                   width: 200,
                   child: BrutalButton(
                     color: isDarkMode ? const Color(0xFF202026) : Colors.white,
-                    borderColor: isDarkMode ? Colors.white : Colors.black,
+                    borderColor: isDarkMode ? Colors.white70 : Colors.black,
                     shadowOffset: 4,
                     onTap: () => setState(() => isPreviewMode = false),
                     child: Center(
@@ -880,7 +894,8 @@ class _HomePageState extends State<HomePage> {
           _applyWallpaper(location);
         }
 
-        final isDarkModeSheet = Theme.of(sheetContext).brightness == Brightness.dark;
+        final isDarkModeSheet =
+            Theme.of(sheetContext).brightness == Brightness.dark;
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -1248,7 +1263,7 @@ class _HomePageState extends State<HomePage> {
         appState.theme.brightness == Brightness.dark;
 
     final cardColor = isDarkMode ? const Color(0xFF202026) : Colors.white;
-    final cardBorderColor = isDarkMode ? Colors.white : Colors.black;
+    final cardBorderColor = isDarkMode ? Colors.white70 : Colors.black;
     final titleColor = isDarkMode ? Colors.white : Colors.black;
     final subtitleColor = isDarkMode ? const Color(0xFFA1A1AA) : Colors.black87;
     final iconColor = isDarkMode ? Colors.white : Colors.black;
@@ -1308,72 +1323,6 @@ class _HomePageState extends State<HomePage> {
                       val ? darkTheme : lightTheme,
                     );
                   },
-                ),
-              ),
-            ),
-          ),
-          // Notifications preference toggle row
-          BrutalButton(
-            color: cardColor,
-            borderColor: cardBorderColor,
-            shadowOffset: 4,
-            onTap: () {
-              setState(() {
-                notificationsEnabled = !notificationsEnabled;
-              });
-              showToast(
-                notificationsEnabled
-                    ? 'NOTIFICATIONS ENABLED'
-                    : 'NOTIFICATIONS MUTED',
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                title: Text(
-                  'Notifications',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: titleColor,
-                  ),
-                ),
-                subtitle: Text(
-                  notificationsEnabled ? 'Enabled • Daily drops' : 'Disabled',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
-                    color: subtitleColor,
-                  ),
-                ),
-                trailing: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: notificationsEnabled
-                        ? green
-                        : (isDarkMode
-                            ? const Color(0xFF3F3F46)
-                            : Colors.grey[300]),
-                    border: Border.all(
-                      color: isDarkMode && !notificationsEnabled
-                          ? Colors.white
-                          : Colors.black,
-                      width: 2,
-                    ),
-                  ),
-                  child: Text(
-                    notificationsEnabled ? 'ON' : 'OFF',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                      color: notificationsEnabled || !isDarkMode
-                          ? Colors.black
-                          : Colors.white,
-                    ),
-                  ),
                 ),
               ),
             ),
@@ -1531,7 +1480,8 @@ class _HomePageState extends State<HomePage> {
                     child: SizedBox(
                       height: 48,
                       child: BrutalButton(
-                        color: isDarkMode ? const Color(0xFF33333A) : Colors.white,
+                        color:
+                            isDarkMode ? const Color(0xFF33333A) : Colors.white,
                         borderColor: isDarkMode ? Colors.white54 : Colors.black,
                         shadowOffset: 4,
                         onTap: () => Navigator.of(ctx).pop(),
@@ -1545,7 +1495,8 @@ class _HomePageState extends State<HomePage> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: isDarkMode ? Colors.white : Colors.black,
+                                  color:
+                                      isDarkMode ? Colors.white : Colors.black,
                                 ),
                               ),
                             ),
@@ -1643,7 +1594,8 @@ class _HomePageState extends State<HomePage> {
                     child: SizedBox(
                       height: 48,
                       child: BrutalButton(
-                        color: isDarkMode ? const Color(0xFF33333A) : Colors.white,
+                        color:
+                            isDarkMode ? const Color(0xFF33333A) : Colors.white,
                         borderColor: isDarkMode ? Colors.white54 : Colors.black,
                         shadowOffset: 4,
                         onTap: () => Navigator.of(ctx).pop(),
@@ -1657,7 +1609,8 @@ class _HomePageState extends State<HomePage> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: isDarkMode ? Colors.white : Colors.black,
+                                  color:
+                                      isDarkMode ? Colors.white : Colors.black,
                                 ),
                               ),
                             ),
