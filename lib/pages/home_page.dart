@@ -487,22 +487,22 @@ class _HomePageState extends State<HomePage> {
         ),
       );
     } else {
-      // Responsive 2-column grid with 9:16 portrait aspect ratio
+      // 3-column grid with 9:16 portrait aspect ratio (6 wallpapers visible above the fold)
       content = GridView.builder(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding:
-            const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 100),
+            const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 100),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 24,
-          mainAxisSpacing: 24,
+          crossAxisCount: 3,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
           childAspectRatio: 9 / 16,
         ),
         itemCount: list.length,
         itemBuilder: (context, index) => BrutalButton(
           color: Colors.white,
-          shadowOffset: 6,
+          shadowOffset: 4,
           onTap: () => openWallpaper(list[index]),
           child: Stack(
             fit: StackFit.expand,
