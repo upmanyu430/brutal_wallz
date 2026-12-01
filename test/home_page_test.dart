@@ -579,6 +579,55 @@ void main() {
     expect(restoredGrid.childrenDelegate.estimatedChildCount,
         appState.wallpapers.length);
   });
+
+  testWidgets('HomePage renders docked full-width bottom nav on phone',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await setupHomePageTest(tester);
+
+    final navFinder = find.byKey(const ValueKey('docked_phone_bottom_nav'));
+    expect(navFinder, findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('floating_tablet_bottom_nav')),
+      findsNothing,
+    );
+
+    final rect = tester.getRect(navFinder);
+    expect(rect.width, 400);
+    expect(rect.bottom, 800);
+
+    final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home));
+    expect(homeIcon.size, 24);
+  });
+
+  testWidgets('HomePage renders smaller floating bottom nav on tablet',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1280);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await setupHomePageTest(tester);
+
+    final navFinder = find.byKey(const ValueKey('floating_tablet_bottom_nav'));
+    expect(navFinder, findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('docked_phone_bottom_nav')),
+      findsNothing,
+    );
+
+    final rect = tester.getRect(navFinder);
+    expect(rect.width, 280);
+    expect(rect.bottom, 1260);
+    expect(rect.center.dx, closeTo(400, 1.0));
+
+    final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home));
+    expect(homeIcon.size, 20);
+  });
 }
 
 class _TestAppState extends AppState {
