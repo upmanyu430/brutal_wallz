@@ -203,13 +203,13 @@ class _SplashPageState extends State<SplashPage>
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              // Expanding Neo-Brutalist Accent Strip
+                              // Expanding Neo-Brutalist Accent Strip (composite-only scaleX)
                               SizedBox(
                                 width: 144,
                                 height: 10,
-                                child: FractionallySizedBox(
+                                child: Transform.scale(
+                                  scaleX: _accentReveal.value,
                                   alignment: Alignment.center,
-                                  widthFactor: _accentReveal.value,
                                   child: Container(
                                     decoration: BoxDecoration(
                                       border: Border.all(
@@ -256,10 +256,12 @@ class _SplashPageState extends State<SplashPage>
                               ),
                             ],
                           ),
-                          child: FractionallySizedBox(
+                          child: Transform.scale(
+                            scaleX: _progressSweep.value,
                             alignment: Alignment.centerLeft,
-                            widthFactor: _progressSweep.value,
-                            child: const ColoredBox(color: _yellow),
+                            child: const SizedBox.expand(
+                              child: ColoredBox(color: _yellow),
+                            ),
                           ),
                         ),
                       ),

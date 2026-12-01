@@ -129,8 +129,9 @@ class _LoadingPageState extends State<LoadingPage>
               Row(
                 children: [
                   // Animated bouncing dots indicator
-                  AnimatedBuilder(
-                    animation: _dotCtrl,
+                  RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: _dotCtrl,
                     builder: (_, __) => Row(
                       children: List.generate(3, (i) {
                         return Transform.translate(
@@ -146,6 +147,7 @@ class _LoadingPageState extends State<LoadingPage>
                           ),
                         );
                       }),
+                    ),
                     ),
                   ),
 
@@ -244,14 +246,19 @@ class _BrutalProgressBar extends StatelessWidget {
           BoxShadow(color: Colors.black, offset: Offset(6, 6)),
         ],
       ),
-      child: AnimatedBuilder(
-        animation: progress,
-        builder: (_, __) => FractionallySizedBox(
-          alignment: Alignment.centerLeft,
-          widthFactor: progress.value,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            color: fillColor,
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: progress,
+          child: SizedBox.expand(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              color: fillColor,
+            ),
+          ),
+          builder: (_, cachedFill) => Transform.scale(
+            alignment: Alignment.centerLeft,
+            scaleX: progress.value,
+            child: cachedFill,
           ),
         ),
       ),
