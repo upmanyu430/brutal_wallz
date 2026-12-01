@@ -2,14 +2,18 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:brutal_wallz/globals/themes.dart';
+import 'package:brutal_wallz/main.dart';
 import 'package:brutal_wallz/models/wallpaper_model.dart';
+import 'package:brutal_wallz/services/haptic_service.dart';
 import 'package:provider/provider.dart';
 
 /// Global application state manager responsible for theme management,
-/// wallpaper asset loading, and notifying listeners of state updates.
+/// haptic preference, wallpaper asset loading, and notifying listeners of state updates.
 class AppState extends ChangeNotifier {
   /// Default constructor for [AppState].
-  AppState();
+  AppState() {
+    _loadHapticsPreference();
+  }
 
   /// Convenience accessor to retrieve the [AppState] instance from the widget tree.
   /// Set [listen] to `false` when reading state outside of a widget's build method
@@ -29,6 +33,37 @@ class AppState extends ChangeNotifier {
   /// Updates the active theme and notifies all dependent UI listeners to rebuild.
   void changeTheme(ThemeData theme) {
     _theme = theme;
+    notifyListeners();
+  }
+
+  static const String _hapticsPrefsKey = 'haptics_enabled';
+
+  /// Whether tactile haptic feedback is enabled across the application.
+  bool _hapticsEnabled = true;
+
+  /// Current haptic feedback preference.
+  bool get hapticsEnabled => _hapticsEnabled;
+
+  void _loadHapticsPreference() {
+    try {
+      _hapticsEnabled = sharedPrefs.getBool(_hapticsPrefsKey) ?? true;
+    } catch (_) {
+      // sharedPrefs may be uninitialized in isolated unit tests.
+      _hapticsEnabled = true;
+    }
+    HapticService.instance.enabled = _hapticsEnabled;
+  }
+
+  /// Updates the global haptic feedback preference and persists it.
+  void setHapticsEnabled(bool value) {
+    if (_hapticsEnabled == value) return;
+    _hapticsEnabled = value;
+    HapticService.instance.enabled = value;
+    try {
+      sharedPrefs.setBool(_hapticsPrefsKey, value);
+    } catch (_) {
+      // Ignore persistence errors when sharedPrefs is uninitialized in tests.
+    }
     notifyListeners();
   }
 
