@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.util.DisplayMetrics
+import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -59,6 +60,7 @@ class MainActivity : FlutterActivity() {
                 }
                 applyBitmap(bitmap, flag, result)
             } catch (e: Exception) {
+                Log.e("BrutalWallz", "Failed to apply wallpaper from file", e)
                 runOnUiThread { result.success(false) }
             }
         }
@@ -83,6 +85,7 @@ class MainActivity : FlutterActivity() {
                 }
                 applyBitmap(bitmap, flag, result)
             } catch (e: Exception) {
+                Log.e("BrutalWallz", "Failed to apply wallpaper from URL", e)
                 runOnUiThread { result.success(false) }
             }
         }
@@ -93,7 +96,11 @@ class MainActivity : FlutterActivity() {
         val fittedBitmap = fitBitmapToScreen(source, screenWidth, screenHeight)
         val wm = WallpaperManager.getInstance(applicationContext)
         if (screenWidth > 0 && screenHeight > 0) {
-            wm.suggestDesiredDimensions(screenWidth, screenHeight)
+            try {
+                wm.suggestDesiredDimensions(screenWidth, screenHeight)
+            } catch (e: SecurityException) {
+                Log.w("BrutalWallz", "suggestDesiredDimensions denied", e)
+            }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             wm.setBitmap(fittedBitmap, null, true, flag)
