@@ -94,6 +94,21 @@ void main() {
         'thumbnailPath': 'assets/wallpapers/123.jpg',
       });
     });
+
+    test('fromJson and toJson preserve tags when present', () {
+      final json = {
+        'id': 'w1',
+        'title': 'Night Sky',
+        'category': 'general',
+        'imagePath': 'assets/wallpapers/w1.jpg',
+        'thumbnailPath': 'assets/wallpapers/w1.jpg',
+        'tags': ['dark', 'blue'],
+      };
+
+      final model = WallpaperModel.fromJson(json);
+      expect(model.tags, ['dark', 'blue']);
+      expect(model.toJson()['tags'], ['dark', 'blue']);
+    });
   });
 
   group('AppState', () {

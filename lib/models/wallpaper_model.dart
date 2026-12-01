@@ -9,6 +9,7 @@ class WallpaperModel {
     required this.cat,
     required this.imageUrl,
     required this.thumbnailUrl,
+    this.tags = const [],
   });
 
   /// Factory constructor to deserialize a [WallpaperModel] from a JSON map.
@@ -36,12 +37,18 @@ class WallpaperModel {
         json['thumbnailUrl']?.toString() ??
         image;
 
+    final rawTags = json['tags'];
+    final tags = rawTags is List
+        ? rawTags.map((e) => e.toString()).toList()
+        : const <String>[];
+
     return WallpaperModel(
       id: id,
       title: json['title']?.toString() ?? 'Wallhaven - $id',
       cat: category,
       imageUrl: image,
       thumbnailUrl: thumb,
+      tags: tags,
     );
   }
 
@@ -60,6 +67,9 @@ class WallpaperModel {
   /// Asset path or network URL for the preview thumbnail image.
   final String thumbnailUrl;
 
+  /// Descriptive color and aesthetic tags used for search filtering.
+  final List<String> tags;
+
   /// Semantic alias for [cat].
   String get category => cat;
 
@@ -77,6 +87,7 @@ class WallpaperModel {
       'category': cat,
       'imagePath': imageUrl,
       'thumbnailPath': thumbnailUrl,
+      if (tags.isNotEmpty) 'tags': tags,
     };
   }
 }

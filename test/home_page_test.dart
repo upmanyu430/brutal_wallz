@@ -510,6 +510,39 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsOneWidget);
     expect(find.byIcon(Icons.settings), findsOneWidget);
   });
+
+  testWidgets('HomePage search filters wallpapers by dark, blue, green and clears properly',
+      (WidgetTester tester) async {
+    final appState = await setupHomePageTest(tester);
+    final searchField = find.byType(TextField);
+    expect(searchField, findsOneWidget);
+
+    for (final term in ['dark', 'blue', 'green']) {
+      await tester.enterText(searchField, term);
+      await tester.pumpAndSettle();
+
+      final expectedCount = appState.wallpapers
+          .where((w) => w.tags.any((t) => t.toLowerCase().contains(term)))
+          .length;
+      expect(expectedCount, greaterThan(0),
+          reason: 'Dataset should have wallpapers tagged $term');
+      expect(find.text('NO WALLPAPERS FOUND'), findsNothing);
+
+      final gridView = tester.widget<GridView>(find.byType(GridView));
+      expect(gridView.childrenDelegate.estimatedChildCount, expectedCount);
+    }
+
+    // Tap clear button and verify text and full list are restored
+    final clearIcon = find.byIcon(Icons.close);
+    expect(clearIcon, findsOneWidget);
+    await tester.tap(clearIcon);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<TextField>(searchField).controller?.text, isEmpty);
+    final restoredGrid = tester.widget<GridView>(find.byType(GridView));
+    expect(restoredGrid.childrenDelegate.estimatedChildCount,
+        appState.wallpapers.length);
+  });
 }
 
 class _TestAppState extends AppState {

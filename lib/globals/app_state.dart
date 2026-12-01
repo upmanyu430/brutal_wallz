@@ -95,6 +95,7 @@ class AppState extends ChangeNotifier {
             cat: e.cat,
             imageUrl: e.imageUrl,
             thumbnailUrl: e.thumbnailUrl,
+            tags: e.tags,
           )));
     } finally {
       isFetchingMore = false;

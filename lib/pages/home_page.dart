@@ -87,15 +87,24 @@ class _HomePageState extends State<HomePage> {
   /// Scroll controller to detect scroll position near bottom for pagination.
   late final ScrollController _scrollController;
 
+  /// Controller for the search input field so clear actions reset visible text.
+  late final TextEditingController _searchController;
+
   /// Returns wallpaper models matching the current [_searchQuery] filter
-  /// by checking both the wallpaper title and category.
+  /// by checking title, category, and color/aesthetic tags.
   List<WallpaperModel> get filteredWallpapers {
     final appState = AppState.of(context);
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return appState.wallpapers;
+
+    final terms = query.split(RegExp(r'\s+'));
     return appState.wallpapers.where((wall) {
-      final matchesSearch = _searchQuery.isEmpty ||
-          wall.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          wall.cat.toLowerCase().contains(_searchQuery.toLowerCase());
-      return matchesSearch;
+      final title = wall.title.toLowerCase();
+      final cat = wall.cat.toLowerCase();
+      return terms.every((term) =>
+          title.contains(term) ||
+          cat.contains(term) ||
+          wall.tags.any((tag) => tag.toLowerCase().contains(term)));
     }).toList();
   }
 
@@ -103,6 +112,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _scrollController = ScrollController();
+    _searchController = TextEditingController();
     _scrollController.addListener(_onScroll);
     try {
       final favString = sharedPrefs.getString('favorites');
@@ -124,7 +134,7 @@ class _HomePageState extends State<HomePage> {
   /// Listener on [_scrollController] that triggers loading more wallpapers
   /// when the user scrolls near the bottom of the grid.
   void _onScroll() {
-    if (!_scrollController.hasClients) return;
+    if (!_scrollController.hasClients || _searchQuery.trim().isNotEmpty) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       AppState.of(context, listen: false).loadMore();
@@ -135,6 +145,7 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _searchController.dispose();
     _toastTimer?.cancel();
     super.dispose();
   }
@@ -398,6 +409,7 @@ class _HomePageState extends State<HomePage> {
             ),
             Expanded(
               child: TextField(
+                controller: _searchController,
                 textAlignVertical: TextAlignVertical.center,
                 onChanged: (val) {
                   setState(() {
@@ -424,6 +436,7 @@ class _HomePageState extends State<HomePage> {
             if (_searchQuery.isNotEmpty)
               GestureDetector(
                 onTap: () {
+                  _searchController.clear();
                   setState(() {
                     _searchQuery = '';
                   });
