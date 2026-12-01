@@ -656,16 +656,6 @@ class _HomePageState extends State<HomePage> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: 16,
                   children: [
-                    Text(
-                      wall.title,
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
-                        color: isDarkMode ? Colors.white : Colors.black,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
