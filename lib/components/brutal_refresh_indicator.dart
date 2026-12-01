@@ -39,7 +39,8 @@ class _BrutalRefreshIndicatorState extends State<BrutalRefreshIndicator> {
         final isDark = Theme.of(context).brightness == Brightness.dark;
         return AnimatedBuilder(
           animation: controller,
-          builder: (BuildContext context, Widget? _) {
+          child: RepaintBoundary(child: child),
+          builder: (BuildContext context, Widget? cachedChild) {
             if (controller.isArmed && !_wasArmed) {
               _wasArmed = true;
               HapticService.instance.trigger(BrutalHapticType.light);
@@ -51,59 +52,68 @@ class _BrutalRefreshIndicatorState extends State<BrutalRefreshIndicator> {
               children: <Widget>[
                 if (!controller.isIdle)
                   Positioned(
-                    top: 10 + (30.0 * controller.value),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF202026) : Colors.white,
-                        border: Border.all(
-                          color: isDark ? Colors.white70 : Colors.black,
-                          width: 4,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: isDark ? Colors.black87 : Colors.black,
-                            offset: const Offset(4, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (controller.isLoading)
-                            const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                color: Colors.black,
-                                strokeWidth: 3,
+                    top: 10,
+                    child: RepaintBoundary(
+                      child: Transform.translate(
+                        offset: Offset(0.0, 30.0 * controller.value),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color:
+                                isDark ? const Color(0xFF202026) : Colors.white,
+                            border: Border.all(
+                              color: isDark ? Colors.white70 : Colors.black,
+                              width: 4,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: isDark ? Colors.black87 : Colors.black,
+                                offset: const Offset(4, 4),
                               ),
-                            )
-                          else
-                            Icon(
-                              controller.isArmed ? Icons.arrow_upward : Icons.arrow_downward,
-                              color: Colors.black,
-                            ),
-                          const SizedBox(width: 12),
-                          Text(
-                            controller.isLoading
-                                ? 'REFRESHING...'
-                                : controller.isArmed
-                                    ? 'RELEASE TO REFRESH'
-                                    : 'PULL TO REFRESH',
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 14,
-                            ),
+                            ],
                           ),
-                        ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (controller.isLoading)
+                                const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.black,
+                                    strokeWidth: 3,
+                                  ),
+                                )
+                              else
+                                Icon(
+                                  controller.isArmed
+                                      ? Icons.arrow_upward
+                                      : Icons.arrow_downward,
+                                  color: Colors.black,
+                                ),
+                              const SizedBox(width: 12),
+                              Text(
+                                controller.isLoading
+                                    ? 'REFRESHING...'
+                                    : controller.isArmed
+                                        ? 'RELEASE TO REFRESH'
+                                        : 'PULL TO REFRESH',
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 Transform.translate(
                   offset: Offset(0.0, 80.0 * controller.value),
-                  child: child,
+                  child: cachedChild,
                 ),
               ],
             );
