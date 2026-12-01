@@ -1,12 +1,11 @@
 import 'package:brutal_wallz/components/brutal_logo_mark.dart';
 import 'package:brutal_wallz/globals/app_state.dart';
-import 'package:brutal_wallz/main.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 /// Production-grade animated splash screen that seamlessly continues
-/// from the native OS launch screen and hands off to `/home-page` or `/login-page`.
+/// from the native OS launch screen and hands off to `/home-page`.
 class SplashPage extends StatefulWidget {
   const SplashPage({
     super.key,
@@ -142,11 +141,7 @@ class _SplashPageState extends State<SplashPage>
     if (widget.resolveTargetRoute != null) {
       return widget.resolveTargetRoute!();
     }
-    var hasLoggedIn = false;
-    try {
-      hasLoggedIn = sharedPrefs.getBool('has_logged_in') ?? false;
-    } catch (_) {}
-    return hasLoggedIn ? '/home-page' : '/login-page';
+    return '/home-page';
   }
 
   @override

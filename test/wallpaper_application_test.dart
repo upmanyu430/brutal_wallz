@@ -10,7 +10,6 @@ import 'package:brutal_wallz/globals/router.dart';
 import 'package:brutal_wallz/main.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:brutal_wallz/pages/home_page.dart';
-import 'package:brutal_wallz/pages/login_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -117,7 +116,6 @@ void main() {
       expect(find.text('SET AS WALLPAPER'), findsNothing);
       expect(find.text('SEARCH AESTHETICS'), findsOneWidget);
       expect(find.byType(HomePage), findsOneWidget);
-      expect(find.byType(LoginPage), findsNothing);
 
       // Settle toast dismiss timer
       await tester.pump(const Duration(seconds: 3));
@@ -382,7 +380,6 @@ void main() {
       expect(find.text('SET AS WALLPAPER'), findsNothing);
       expect(find.text('SEARCH AESTHETICS'), findsOneWidget);
       expect(find.byType(HomePage), findsOneWidget);
-      expect(find.byType(LoginPage), findsNothing);
 
       // Settle toast dismiss timer
       await tester.pump(const Duration(seconds: 3));
@@ -434,8 +431,7 @@ void main() {
       await tester.tap(find.text('HOME SCREEN'), warnIfMissed: false);
       await tester.pumpAndSettle();
 
-      // Verify HomePage is still active and app did NOT pop to LoginPage or exit
-      expect(find.byType(LoginPage), findsNothing);
+      // Verify HomePage is still active and app did NOT exit
       expect(find.byType(HomePage), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 3));
@@ -488,8 +484,7 @@ void main() {
       await tester.tap(find.text('HOME SCREEN'), warnIfMissed: false);
       await tester.pumpAndSettle();
 
-      // Verify HomePage did NOT pop to LoginPage or exit
-      expect(find.byType(LoginPage), findsNothing);
+      // Verify HomePage did NOT exit
       expect(find.byType(HomePage), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 3));

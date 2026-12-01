@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-GoRouter _createTestRouter(String targetRoute) {
+GoRouter _createTestRouter({String targetRoute = '/home-page'}) {
   return GoRouter(
     initialLocation: '/splash-page',
     routes: [
@@ -16,10 +16,6 @@ GoRouter _createTestRouter(String targetRoute) {
         ),
       ),
       GoRoute(
-        path: '/login-page',
-        builder: (context, state) => const Scaffold(body: Text('LOGIN_TARGET')),
-      ),
-      GoRoute(
         path: '/home-page',
         builder: (context, state) => const Scaffold(body: Text('HOME_TARGET')),
       ),
@@ -28,9 +24,9 @@ GoRouter _createTestRouter(String targetRoute) {
 }
 
 void main() {
-  testWidgets('SplashPage renders logo mark and navigates to login-page',
+  testWidgets('SplashPage renders logo mark and navigates to home-page',
       (tester) async {
-    final router = _createTestRouter('/login-page');
+    final router = _createTestRouter();
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pump();
 
@@ -38,22 +34,12 @@ void main() {
     expect(find.text('BRUTAL WALLZ.'), findsOneWidget);
 
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    expect(find.text('LOGIN_TARGET'), findsOneWidget);
-  });
-
-  testWidgets('SplashPage navigates to home-page when logged in',
-      (tester) async {
-    final router = _createTestRouter('/home-page');
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    await tester.pump();
-
-    await tester.pumpAndSettle(const Duration(milliseconds: 400));
     expect(find.text('HOME_TARGET'), findsOneWidget);
   });
 
   testWidgets('SplashPage respects disableAnimations accessibility setting',
       (tester) async {
-    final router = _createTestRouter('/login-page');
+    final router = _createTestRouter();
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(disableAnimations: true),
@@ -64,6 +50,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
 
-    expect(find.text('LOGIN_TARGET'), findsOneWidget);
+    expect(find.text('HOME_TARGET'), findsOneWidget);
   });
 }
