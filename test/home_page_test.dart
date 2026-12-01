@@ -580,22 +580,19 @@ void main() {
         appState.wallpapers.length);
   });
 
-  testWidgets('HomePage renders docked full-width bottom nav on phone',
+  testWidgets('HomePage renders floating centered bottom nav on phone',
       (WidgetTester tester) async {
     await setupHomePageTest(tester);
     tester.view.physicalSize = const Size(400, 800);
     await tester.pumpAndSettle();
 
-    final navFinder = find.byKey(const ValueKey('docked_phone_bottom_nav'));
+    final navFinder = find.byKey(const ValueKey('floating_bottom_nav'));
     expect(navFinder, findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('floating_tablet_bottom_nav')),
-      findsNothing,
-    );
 
     final rect = tester.getRect(navFinder);
-    expect(rect.width, 400);
-    expect(rect.bottom, 800);
+    expect(rect.width, 280);
+    expect(rect.bottom, 784);
+    expect(rect.center.dx, closeTo(200, 1.0));
 
     final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home));
     expect(homeIcon.size, 24);
@@ -605,12 +602,8 @@ void main() {
       (WidgetTester tester) async {
     await setupHomePageTest(tester);
 
-    final navFinder = find.byKey(const ValueKey('floating_tablet_bottom_nav'));
+    final navFinder = find.byKey(const ValueKey('floating_bottom_nav'));
     expect(navFinder, findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('docked_phone_bottom_nav')),
-      findsNothing,
-    );
 
     final rect = tester.getRect(navFinder);
     expect(rect.width, 280);
