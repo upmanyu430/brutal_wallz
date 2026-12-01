@@ -512,14 +512,21 @@ class _HomePageState extends State<HomePage> {
         ),
       );
     } else {
-      // 3-column grid with 9:16 portrait aspect ratio (6 wallpapers visible above the fold)
+      final width = MediaQuery.sizeOf(context).width;
+      final crossAxisCount = width >= 1000
+          ? 6
+          : width >= 600
+              ? 4
+              : 3;
+
+      // Responsive grid with 9:16 portrait aspect ratio
       content = GridView.builder(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding:
             const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 100),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
           crossAxisSpacing: 16,
           mainAxisSpacing: 16,
           childAspectRatio: 9 / 16,
