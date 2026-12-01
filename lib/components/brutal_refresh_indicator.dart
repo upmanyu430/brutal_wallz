@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
+import 'package:brutal_wallz/services/haptic_service.dart';
 
-class BrutalRefreshIndicator extends StatelessWidget {
+class BrutalRefreshIndicator extends StatefulWidget {
   final Widget child;
   final Future<void> Function() onRefresh;
 
@@ -12,10 +13,24 @@ class BrutalRefreshIndicator extends StatelessWidget {
   });
 
   @override
+  State<BrutalRefreshIndicator> createState() => _BrutalRefreshIndicatorState();
+}
+
+class _BrutalRefreshIndicatorState extends State<BrutalRefreshIndicator> {
+  bool _wasArmed = false;
+
+  Future<void> _handleRefresh() async {
+    await widget.onRefresh();
+    if (mounted) {
+      HapticService.instance.trigger(BrutalHapticType.success);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return CustomRefreshIndicator(
       offsetToArmed: 80.0,
-      onRefresh: onRefresh,
+      onRefresh: _handleRefresh,
       builder: (
         BuildContext context,
         Widget child,
@@ -25,6 +40,12 @@ class BrutalRefreshIndicator extends StatelessWidget {
         return AnimatedBuilder(
           animation: controller,
           builder: (BuildContext context, Widget? _) {
+            if (controller.isArmed && !_wasArmed) {
+              _wasArmed = true;
+              HapticService.instance.trigger(BrutalHapticType.light);
+            } else if (!controller.isArmed && _wasArmed) {
+              _wasArmed = false;
+            }
             return Stack(
               alignment: Alignment.topCenter,
               children: <Widget>[
@@ -89,7 +110,7 @@ class BrutalRefreshIndicator extends StatelessWidget {
           },
         );
       },
-      child: child,
+      child: widget.child,
     );
   }
 }

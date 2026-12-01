@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:brutal_wallz/services/haptic_service.dart';
 
 /// A custom neo-brutalist styled button featuring high-contrast borders,
 /// hard offset drop shadows (no blur), and physical translation animations upon interaction.
@@ -15,6 +15,8 @@ class BrutalButton extends StatefulWidget {
     this.borderWidth = 4.0,
     this.borderColor,
     this.shadowColor,
+    this.hapticType = BrutalHapticType.medium,
+    this.hapticOnTapUp = false,
   });
 
   /// The widget content rendered inside the button (e.g. text or icon).
@@ -44,6 +46,14 @@ class BrutalButton extends StatefulWidget {
   /// Optional shadow color override (defaults to [Colors.black]).
   final Color? shadowColor;
 
+  /// Semantic haptic feedback played when this button is interacted with.
+  final BrutalHapticType hapticType;
+
+  /// When true, haptic feedback fires on [onTapUp] instead of [onTapDown]
+  /// so scroll gestures starting on a button inside a scrollable list/grid
+  /// do not trigger accidental haptics.
+  final bool hapticOnTapUp;
+
   @override
   State<BrutalButton> createState() {
     return _BrutalButtonState();
@@ -63,11 +73,16 @@ class _BrutalButtonState extends State<BrutalButton> {
     return GestureDetector(
       // When tap starts, sink the button into its shadow
       onTapDown: (_) {
-        HapticFeedback.mediumImpact();
+        if (!widget.hapticOnTapUp) {
+          HapticService.instance.trigger(widget.hapticType);
+        }
         setState(() => isPressed = true);
       },
       // When tap completes, reset position and fire the callback
       onTapUp: (_) {
+        if (widget.hapticOnTapUp) {
+          HapticService.instance.trigger(widget.hapticType);
+        }
         setState(() => isPressed = false);
         widget.onTap();
       },
