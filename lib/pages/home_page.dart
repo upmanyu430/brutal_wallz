@@ -232,15 +232,13 @@ class _HomePageState extends State<HomePage> {
               // Persistent bottom navigation bar (hidden when on-screen keyboard is active)
               if (MediaQuery.viewInsetsOf(context).bottom == 0)
                 Positioned(
-                  bottom: isTablet ? 20 : 0,
+                  bottom: isTablet ? 20 : 16,
                   left: 0,
                   right: 0,
-                  child: isTablet
-                      ? SafeArea(
-                          top: false,
-                          child: Center(child: _buildBottomNav(isTablet: true)),
-                        )
-                      : _buildBottomNav(isTablet: false),
+                  child: SafeArea(
+                    top: false,
+                    child: Center(child: _buildBottomNav(isTablet: isTablet)),
+                  ),
                 ),
 
               // Animated full-screen wallpaper inspection modal
@@ -1798,56 +1796,38 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Builds the persistent neo-brutalist bottom navigation bar container.
-  /// On tablets, renders as a compact floating dock; on phones, docks full-width.
+  /// Builds the persistent neo-brutalist floating bottom navigation dock
+  /// for both phone and tablet viewports.
   Widget _buildBottomNav({required bool isTablet}) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final row = Padding(
-      padding: const EdgeInsets.only(right: 4, bottom: 4),
-      child: Row(
-        children: [
-          _buildNavTab(Icons.home, yellow, 0, isTablet: isTablet),
-          _buildNavTab(Icons.favorite, pink, 1, isTablet: isTablet),
-          _buildNavTab(Icons.settings, green, 2, isTablet: isTablet),
-        ],
-      ),
-    );
-
-    if (isTablet) {
-      return Container(
-        key: const ValueKey('floating_tablet_bottom_nav'),
-        width: 280,
-        decoration: BoxDecoration(
-          color: Colors.black,
-          border: Border.all(
-            color: isDarkMode ? Colors.white70 : Colors.black,
-            width: 4,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isDarkMode ? Colors.black87 : Colors.black,
-              offset: const Offset(6, 6),
-            ),
-          ],
-        ),
-        child: row,
-      );
-    }
+    final dockWidth =
+        (MediaQuery.sizeOf(context).width - 48).clamp(0.0, 280.0);
 
     return Container(
-      key: const ValueKey('docked_phone_bottom_nav'),
+      key: const ValueKey('floating_bottom_nav'),
+      width: dockWidth,
       decoration: BoxDecoration(
         color: Colors.black,
-        border: Border(
-          top: BorderSide(
-            color: isDarkMode ? const Color(0xFF27272A) : Colors.black,
-            width: 2,
-          ),
+        border: Border.all(
+          color: isDarkMode ? Colors.white70 : Colors.black,
+          width: 4,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: isDarkMode ? Colors.black87 : Colors.black,
+            offset: const Offset(6, 6),
+          ),
+        ],
       ),
-      child: SafeArea(
-        top: false,
-        child: row,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 4, bottom: 4),
+        child: Row(
+          children: [
+            _buildNavTab(Icons.home, yellow, 0, isTablet: isTablet),
+            _buildNavTab(Icons.favorite, pink, 1, isTablet: isTablet),
+            _buildNavTab(Icons.settings, green, 2, isTablet: isTablet),
+          ],
+        ),
       ),
     );
   }
