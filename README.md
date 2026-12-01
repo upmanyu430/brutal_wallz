@@ -12,7 +12,7 @@
 [![Dart](https://img.shields.io/badge/Dart-3.2+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Design](https://img.shields.io/badge/Aesthetic-Neo--Brutalist-FDE047?style=for-the-badge&color=FDE047&labelColor=000000)](https://github.com)
-[![Tests](https://img.shields.io/badge/Tests-49%2F49%20Passing-86EFAC?style=for-the-badge&labelColor=000000)](https://github.com)
+[![Tests](https://img.shields.io/badge/Tests-63%2F63%20Passing-86EFAC?style=for-the-badge&labelColor=000000)](https://github.com)
 [![License](https://img.shields.io/badge/License-MIT-F9A8D4?style=for-the-badge&labelColor=000000)](LICENSE)
 
 ---
@@ -28,17 +28,20 @@ Beyond aesthetics, Brutal Wallz is built for speed and reliability. It combines 
 ## ✨ Features
 
 - 🎨 **Authentic Neo-Brutalist Design**: Hand-crafted UI widgets with tactile button press physics, thick borders, flat hard shadows, and bold contrasting colors.
+- 📳 **Semantic Haptic Feedback**: Centralized `HapticService` with tiered tactile cues (`selection`, `light`, `medium`, `heavy`, plus two-beat `success`/`error`/`warning` patterns), cooldown debouncing, and a persistent Settings toggle.
+- 📐 **Responsive Phone & Tablet Layout**: Centered floating 3-button neo-brutalist dock on both phones and tablets, slim `48dp` search bar, and adaptive grid columns (`3` on phone, `4` on tablet portrait, `6` on tablet landscape).
+- ⚡ **Composite-Only Motion**: Modal slides, toasts, pull-to-refresh, progress bars, and button press shadows run on composite-only `transform`/`opacity` layers with `RepaintBoundary` isolation.
 - 📱 **Native Android Wallpaper Engine**: Direct platform channel integration (`MethodChannel('async_wallpaper')`) with Android's native `WallpaperManager`. Set wallpapers to **Home Screen**, **Lock Screen**, or **Both** instantly without heavy third-party plugins.
 - 👁️ **Interactive Lock Screen Simulator**: Tap the preview icon to project simulated lock-screen elements (clock, date, notification bar) over any wallpaper to verify composition before applying.
 - 💾 **Direct-to-Gallery Downloads**: Save full-resolution wallpapers to the device photo library with one tap using native storage APIs (`gal`).
-- ⚡ **Offline-Ready & Bundled Collections**: Pre-packaged with over 60 high-resolution wallpapers and structured JSON metadata (`assets/wallpapers.json`) for zero-latency instant offline exploration.
-- 🔍 **Instant Search & Category Filters**: Real-time filtering across wallpaper titles and categories (`General`, `Anime`, `People`).
+- 📦 **Offline-Ready & Bundled Collections**: Pre-packaged with curated high-resolution wallpapers and structured JSON metadata (`assets/wallpapers.json`) for zero-latency instant offline exploration.
+- 🔍 **Instant Search & Color/Category Tags**: Real-time filtering across wallpaper titles, categories (`General`, `Anime`, `People`), and color/aesthetic tags.
 - ❤️ **Persistent Favorites Collection**: Bookmark favorite wallpapers with instant offline persistence via `SharedPreferences`.
-- 🔄 **Custom Tactile Pull-to-Refresh**: Neo-brutalist animated pull-to-refresh (`BrutalRefreshIndicator`) with custom micro-interactions.
+- 🔄 **Custom Tactile Pull-to-Refresh**: Neo-brutalist animated pull-to-refresh (`BrutalRefreshIndicator`) with armed haptic snap and completion feedback.
 - 🌗 **Adaptive Dual Themes**: Light Neo-Brutalist (cream paper background `#F4F0E6`) and high-contrast Dark Mono mode.
-- 🧭 **Declarative Deep Routing**: Robust screen management using `go_router` with persistent auth state redirects (`/login-page` ➔ `/loading-page` ➔ `/home-page`).
+- 🧭 **Declarative Routing**: Smooth fade transitions using `go_router` (`/splash-page` ➔ `/loading-page` ➔ `/home-page`).
 - 🛠️ **Automated Wallhaven Scraper CLI**: Built-in asset pipeline script (`scripts/download_wallpapers.dart`) with rate-limiting, exponential backoff, and automatic metadata manifest generation.
-- 🧪 **Comprehensive Test Suite**: 49 automated unit, widget, and platform-channel mock tests running on GitHub Actions CI.
+- 🧪 **Comprehensive Test Suite**: 63 automated unit, widget, and platform-channel mock tests running on GitHub Actions CI.
 
 ---
 
@@ -64,7 +67,7 @@ Brutal Wallz adheres strictly to a signature neo-brutalist color system:
 
 ```
 ┌────────────────────────┐
-│      LoginPage         │  ➜ Welcome banner, Google Sign-in & Guest Access
+│      SplashPage        │  ➜ Animated BrutalLogoMark cold-start intro
 └───────────┬────────────┘
             │
             ▼
@@ -74,11 +77,11 @@ Brutal Wallz adheres strictly to a signature neo-brutalist color system:
             │
             ▼
 ┌────────────────────────┐
-│       HomePage         │  ➜ Bottom navigation with 3 core workspaces:
+│       HomePage         │  ➜ Floating 3-button dock with 3 core workspaces:
 ├────────────────────────┤
-│  [1] Explore Gallery   │  ➜ Infinite grid, live search, pull-to-refresh
+│  [1] Explore Gallery   │  ➜ Responsive 3/4/6-col grid, slim search, pull-to-refresh
 │  [2] Favorites         │  ➜ Persisted saved wallpapers
-│  [3] Settings          │  ➜ Theme toggle, cache clearing, system info
+│  [3] Settings          │  ➜ Dark mode, haptic feedback toggle, cache clearing, info
 └───────────┬────────────┘
             │ (Tap wallpaper card)
             ▼
@@ -109,25 +112,27 @@ brutal_wallz/
 │   └── test_api.dart        # Standalone API probe script
 ├── lib/
 │   ├── components/
-│   │   ├── brutal_button.dart             # Reusable neo-brutalist button with hard shadow
-│   │   └── brutal_refresh_indicator.dart  # Tactile custom pull-to-refresh
+│   │   ├── brutal_button.dart             # Reusable neo-brutalist button with static hard shadow & haptics
+│   │   ├── brutal_logo_mark.dart          # Animated cold-start neo-brutalist logo mark
+│   │   └── brutal_refresh_indicator.dart  # Tactile custom pull-to-refresh with armed/success haptics
 │   ├── globals/
 │   │   ├── app_constants.dart             # Storage keys and static constants
-│   │   ├── app_state.dart                 # Global ChangeNotifier state (wallpapers, pagination)
-│   │   ├── router.dart                    # GoRouter configuration & navigation guards
+│   │   ├── app_state.dart                 # Global ChangeNotifier state (theme, haptics, wallpapers)
+│   │   ├── router.dart                    # GoRouter configuration & fade transitions
 │   │   └── themes.dart                    # Light & Dark neo-brutalist ThemeData
 │   ├── models/
 │   │   └── wallpaper_model.dart           # Immutable wallpaper data model (JSON deserialization)
 │   ├── pages/
 │   │   ├── home_page.dart                 # Core dashboard (gallery, favorites, settings, modal)
 │   │   ├── loading_page.dart              # Animated splash transition
-│   │   └── login_page.dart                # Welcome & authentication screen
+│   │   └── splash_page.dart               # Cold-start choreographed splash screen
 │   ├── services/
+│   │   ├── haptic_service.dart            # Semantic haptic coordinator with debouncing & patterns
 │   │   └── wallpaper_service.dart         # MethodChannel bridge to native WallpaperManager
 │   └── main.dart                          # App initialization, SharedPreferences, MultiProvider
 ├── scripts/
 │   └── download_wallpapers.dart           # Wallhaven API scraper & asset bundler
-└── test/                                  # 49 automated unit, widget, and mock tests
+└── test/                                  # 63 automated unit, widget, and mock tests
 ```
 
 ---
@@ -161,7 +166,7 @@ Ensure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/brutal_wallz.git
+git clone https://github.com/upmanyu430/brutal_wallz.git
 cd brutal_wallz
 ```
 
@@ -221,6 +226,7 @@ flutter test test/app_state_test.dart
 flutter test test/home_page_test.dart
 flutter test test/wallpaper_application_test.dart
 flutter test test/brutal_button_test.dart
+flutter test test/haptic_service_test.dart
 ```
 
 ---
