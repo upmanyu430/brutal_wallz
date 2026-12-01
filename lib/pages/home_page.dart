@@ -542,189 +542,26 @@ class _HomePageState extends State<HomePage> {
     final isFav = favorites.any((f) => f.id == wall.id);
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      color: Colors.black,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // 1. Interactive Image Viewer
-          InteractiveViewer(
-            minScale: 1.0,
-            maxScale: 4.0,
-            child: _buildResponsiveImage(
-              wall.imageUrl,
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // 2. Simulated Lock Screen Overlay (Visible only in Preview Mode)
-          if (isPreviewMode) _buildLockScreenOverlay(),
-
-          // 3. UI Controls (Hidden during full Preview Mode, except for a way to exit)
-          if (!isPreviewMode) ...[
-            // Top action bar with Back and Favorite toggle buttons
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SizedBox(
-                      width: 50,
-                      height: 50,
-                      child: BrutalButton(
-                        color:
-                            isDarkMode ? const Color(0xFF202026) : Colors.white,
-                        borderColor: isDarkMode ? Colors.white70 : Colors.black,
-                        shadowOffset: 4,
-                        onTap: closeWallpaper,
-                        child: Icon(Icons.arrow_back,
-                            color: isDarkMode ? Colors.white : Colors.black),
-                      ),
-                    ),
-                    Row(
-                      spacing: 16,
-                      children: [
-                        // New Preview Mode Toggle Button
-                        SizedBox(
-                          width: 50,
-                          height: 50,
-                          child: BrutalButton(
-                            color: isDarkMode
-                                ? const Color(0xFF202026)
-                                : Colors.white,
-                            borderColor:
-                                isDarkMode ? Colors.white70 : Colors.black,
-                            shadowOffset: 4,
-                            onTap: () => setState(() => isPreviewMode = true),
-                            child: Icon(Icons.remove_red_eye,
-                                color:
-                                    isDarkMode ? Colors.white : Colors.black),
-                          ),
-                        ),
-                        // Existing Favorite button
-                        SizedBox(
-                          width: 50,
-                          height: 50,
-                          child: BrutalButton(
-                            color: isFav
-                                ? pink
-                                : (isDarkMode
-                                    ? const Color(0xFF202026)
-                                    : Colors.white),
-                            borderColor: isDarkMode && !isFav
-                                ? Colors.white70
-                                : Colors.black,
-                            shadowOffset: 4,
-                            onTap: () => toggleFavorite(wall),
-                            child: Icon(
-                              isFav ? Icons.favorite : Icons.favorite_border,
-                              color: isFav
-                                  ? Colors.black
-                                  : (isDarkMode ? Colors.white : Colors.black),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+    if (isPreviewMode) {
+      return Material(
+        color: Colors.black,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // 1. Interactive Image Viewer
+            InteractiveViewer(
+              minScale: 1.0,
+              maxScale: 4.0,
+              child: _buildResponsiveImage(
+                wall.imageUrl,
+                fit: BoxFit.cover,
               ),
             ),
 
-            // Bottom sheet card with category chip, and apply action
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: isDarkMode ? const Color(0xFF1E1E24) : Colors.white,
-                  border: Border(
-                    top: BorderSide(
-                      color: isDarkMode ? Colors.white : Colors.black,
-                      width: isDarkMode ? 4 : 8,
-                    ),
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 16,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: yellow,
-                        border: Border.all(color: Colors.black, width: 2),
-                      ),
-                      child: Text(
-                        wall.cat,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ),
-                    Row(
-                      spacing: 16,
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 60,
-                            child: BrutalButton(
-                              color: green,
-                              shadowOffset: 6,
-                              onTap:
-                                  _isApplyingWallpaper ? () {} : setWallpaper,
-                              child: Center(
-                                child: Text(
-                                  _isApplyingWallpaper
-                                      ? 'APPLYING…'
-                                      : 'SET AS WALLPAPER',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 60,
-                          height: 60,
-                          child: BrutalButton(
-                            color: isDarkMode ? Colors.white : Colors.black,
-                            shadowOffset: 6,
-                            onTap: _isDownloading ? () {} : downloadWallpaper,
-                            child: Center(
-                              child: Icon(
-                                Icons.arrow_downward,
-                                color: isDarkMode ? Colors.black : Colors.white,
-                                size: 28,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+            // 2. Simulated Lock Screen Overlay
+            _buildLockScreenOverlay(),
 
-          // 4. Exit Preview Mode Button
-          if (isPreviewMode)
+            // 3. Exit Preview Mode Button
             Positioned(
               bottom: 40,
               left: 0,
@@ -751,6 +588,193 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+          ],
+        ),
+      );
+    }
+
+    final borderColor = isDarkMode ? Colors.white : Colors.black;
+
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
+        children: [
+          // Top action bar (no wallpaper overlap)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                SizedBox(
+                  width: 50,
+                  height: 50,
+                  child: BrutalButton(
+                    color: isDarkMode ? const Color(0xFF202026) : Colors.white,
+                    borderColor: isDarkMode ? Colors.white70 : Colors.black,
+                    shadowOffset: 4,
+                    onTap: closeWallpaper,
+                    child: Icon(Icons.arrow_back,
+                        color: isDarkMode ? Colors.white : Colors.black),
+                  ),
+                ),
+                Row(
+                  spacing: 16,
+                  children: [
+                    SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: BrutalButton(
+                        color:
+                            isDarkMode ? const Color(0xFF202026) : Colors.white,
+                        borderColor: isDarkMode ? Colors.white70 : Colors.black,
+                        shadowOffset: 4,
+                        onTap: () => setState(() => isPreviewMode = true),
+                        child: Icon(Icons.remove_red_eye,
+                            color: isDarkMode ? Colors.white : Colors.black),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: BrutalButton(
+                        color: isFav
+                            ? pink
+                            : (isDarkMode
+                                ? const Color(0xFF202026)
+                                : Colors.white),
+                        borderColor: isDarkMode && !isFav
+                            ? Colors.white70
+                            : Colors.black,
+                        shadowOffset: 4,
+                        onTap: () => toggleFavorite(wall),
+                        child: Icon(
+                          isFav ? Icons.favorite : Icons.favorite_border,
+                          color: isFav
+                              ? Colors.black
+                              : (isDarkMode ? Colors.white : Colors.black),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Compact bordered wallpaper card matching the grid UI
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                child: AspectRatio(
+                  aspectRatio: 9 / 16,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isDarkMode
+                          ? const Color(0xFF1E1E24)
+                          : Colors.white,
+                      border: Border.all(color: borderColor, width: 4),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black, offset: Offset(6, 6)),
+                      ],
+                    ),
+                    child: ClipRect(
+                      child: InteractiveViewer(
+                        minScale: 1.0,
+                        maxScale: 4.0,
+                        child: _buildResponsiveImage(
+                          wall.imageUrl,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Bottom sheet card with category chip and apply action
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: isDarkMode ? const Color(0xFF1E1E24) : Colors.white,
+              border: Border(
+                top: BorderSide(
+                  color: borderColor,
+                  width: isDarkMode ? 4 : 8,
+                ),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 16,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: yellow,
+                    border: Border.all(color: Colors.black, width: 2),
+                  ),
+                  child: Text(
+                    wall.cat,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+                Row(
+                  spacing: 16,
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 60,
+                        child: BrutalButton(
+                          color: green,
+                          shadowOffset: 6,
+                          onTap: _isApplyingWallpaper ? () {} : setWallpaper,
+                          child: Center(
+                            child: Text(
+                              _isApplyingWallpaper
+                                  ? 'APPLYING…'
+                                  : 'SET AS WALLPAPER',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 60,
+                      height: 60,
+                      child: BrutalButton(
+                        color: isDarkMode ? Colors.white : Colors.black,
+                        shadowOffset: 6,
+                        onTap: _isDownloading ? () {} : downloadWallpaper,
+                        child: Center(
+                          child: Icon(
+                            Icons.arrow_downward,
+                            color: isDarkMode ? Colors.black : Colors.white,
+                            size: 28,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
