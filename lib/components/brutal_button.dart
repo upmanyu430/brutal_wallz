@@ -94,6 +94,7 @@ class _BrutalButtonState extends State<BrutalButton> {
       child: RepaintBoundary(
         child: Stack(
           clipBehavior: Clip.none,
+          fit: StackFit.passthrough,
           children: [
             // Static hard shadow layer — never repaints during press animation
             Positioned.fill(
