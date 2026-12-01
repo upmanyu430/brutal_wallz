@@ -171,11 +171,14 @@ class _SplashPageState extends State<SplashPage>
               opacity: _exitFade.value,
               child: Transform.scale(
                 scale: _exitScale.value,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 32, vertical: 36),
-                  child: Column(
-                    children: [
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 32, vertical: 36),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
                       const Spacer(flex: 3),
                       // Centerpiece Logo Mark
                       Transform.scale(
@@ -267,6 +270,7 @@ class _SplashPageState extends State<SplashPage>
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             );
