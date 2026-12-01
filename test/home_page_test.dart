@@ -620,6 +620,31 @@ void main() {
     final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home));
     expect(homeIcon.size, 20);
   });
+
+  testWidgets(
+      'HomePage wallpaper grid scales columns for phone, tablet portrait, and tablet landscape',
+      (WidgetTester tester) async {
+    await setupHomePageTest(tester);
+
+    int currentColumns() {
+      final grid = tester.widget<GridView>(find.byType(GridView));
+      return (grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+          .crossAxisCount;
+    }
+
+    // Default setupHomePageTest is 800x1200 (tablet portrait) -> 4 columns
+    expect(currentColumns(), 4);
+
+    // Phone (400x800) -> 3 columns
+    tester.view.physicalSize = const Size(400, 800);
+    await tester.pumpAndSettle();
+    expect(currentColumns(), 3);
+
+    // Tablet landscape (1280x800) -> 6 columns
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpAndSettle();
+    expect(currentColumns(), 6);
+  });
 }
 
 class _TestAppState extends AppState {
