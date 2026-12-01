@@ -319,7 +319,13 @@ void main() {
     expect(find.text('Dark Mode'), findsOneWidget);
     expect(find.text('Light theme enabled'), findsOneWidget);
 
-    final switchFinder = find.byType(Switch);
+    final switchFinder = find.descendant(
+      of: find.ancestor(
+        of: find.text('Dark Mode'),
+        matching: find.byType(ListTile),
+      ),
+      matching: find.byType(Switch),
+    );
     expect(switchFinder, findsOneWidget);
     expect(tester.widget<Switch>(switchFinder).value, isFalse);
     expect(appState.theme, lightTheme);
@@ -347,6 +353,36 @@ void main() {
     expect(appState.theme, darkTheme);
     expect(tester.widget<Switch>(switchFinder).value, isTrue);
     expect(find.text('Dark theme enabled'), findsOneWidget);
+  });
+
+  testWidgets(
+      'HomePage settings displays Haptic Feedback toggle switch and updates AppState',
+      (WidgetTester tester) async {
+    final appState = await setupHomePageTest(tester);
+
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Haptic Feedback'), findsOneWidget);
+    expect(find.text('Tactile feedback enabled'), findsOneWidget);
+
+    final hapticsSwitchFinder = find.descendant(
+      of: find.ancestor(
+        of: find.text('Haptic Feedback'),
+        matching: find.byType(ListTile),
+      ),
+      matching: find.byType(Switch),
+    );
+    expect(hapticsSwitchFinder, findsOneWidget);
+    expect(tester.widget<Switch>(hapticsSwitchFinder).value, isTrue);
+    expect(appState.hapticsEnabled, isTrue);
+
+    await tester.tap(hapticsSwitchFinder);
+    await tester.pumpAndSettle();
+
+    expect(appState.hapticsEnabled, isFalse);
+    expect(tester.widget<Switch>(hapticsSwitchFinder).value, isFalse);
+    expect(find.text('Tactile feedback muted'), findsOneWidget);
   });
 
   testWidgets('HomePage settings displays calculated cache size',
