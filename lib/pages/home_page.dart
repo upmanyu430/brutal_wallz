@@ -695,19 +695,10 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
 
-          // Bottom sheet card with category chip and apply action
+          // Bottom action area matching the modal background with no separator
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: isDarkMode ? const Color(0xFF1E1E24) : Colors.white,
-              border: Border(
-                top: BorderSide(
-                  color: borderColor,
-                  width: isDarkMode ? 4 : 8,
-                ),
-              ),
-            ),
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               spacing: 16,
