@@ -70,6 +70,9 @@ class _BrutalButtonState extends State<BrutalButton> {
     final active = isPressed || widget.isActive;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final resolvedShadowColor =
+        widget.shadowColor ?? (isDark ? Colors.black87 : Colors.black);
+
     return GestureDetector(
       // When tap starts, sink the button into its shadow
       onTapDown: (_) {
@@ -88,31 +91,40 @@ class _BrutalButtonState extends State<BrutalButton> {
       },
       // When tap is aborted/cancelled, reset position without triggering onTap
       onTapCancel: () => setState(() => isPressed = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
-        // Translate button down and right by shadowOffset when active to simulate tactile physical click
-        transform: Matrix4.translationValues(
-          active ? widget.shadowOffset : 0,
-          active ? widget.shadowOffset : 0,
-          0,
-        ),
-        decoration: (widget.decoration ?? const BoxDecoration()).copyWith(
-          color: widget.decoration == null ? widget.color : null,
-          border: Border.all(
-            color: widget.borderColor ?? (isDark ? Colors.white70 : Colors.black),
-            width: widget.borderWidth,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: widget.shadowColor ?? (isDark ? Colors.black87 : Colors.black),
-              // Shadow collapses to zero offset when pressed as button translates into it
-              offset: active
-                  ? Offset.zero
-                  : Offset(widget.shadowOffset, widget.shadowOffset),
+      child: RepaintBoundary(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Static hard shadow layer — never repaints during press animation
+            Positioned.fill(
+              child: Transform.translate(
+                offset: Offset(widget.shadowOffset, widget.shadowOffset),
+                child: DecoratedBox(
+                  decoration: (widget.decoration ?? const BoxDecoration())
+                      .copyWith(color: resolvedShadowColor),
+                ),
+              ),
+            ),
+            // Foreground button face — composite-only transform translation
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 100),
+              transform: Matrix4.translationValues(
+                active ? widget.shadowOffset : 0,
+                active ? widget.shadowOffset : 0,
+                0,
+              ),
+              decoration: (widget.decoration ?? const BoxDecoration()).copyWith(
+                color: widget.decoration == null ? widget.color : null,
+                border: Border.all(
+                  color: widget.borderColor ??
+                      (isDark ? Colors.white70 : Colors.black),
+                  width: widget.borderWidth,
+                ),
+              ),
+              child: widget.child,
             ),
           ],
         ),
-        child: widget.child,
       ),
     );
   }
