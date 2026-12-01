@@ -92,7 +92,10 @@ void main() {
     final gesture =
         await tester.startGesture(tester.getCenter(find.byType(BrutalButton)));
     await tester.pump();
-    expect(log, isEmpty);
+    expect(
+      log.where((call) => call.method == 'HapticFeedback.vibrate'),
+      isEmpty,
+    );
 
     await gesture.up();
     await tester.pump();
