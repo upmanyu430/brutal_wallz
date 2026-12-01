@@ -387,7 +387,7 @@ class _HomePageState extends State<HomePage> {
   Widget _buildHeader() {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -397,8 +397,8 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       child: Container(
-        height: 60,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: isDarkMode ? const Color(0xFF202026) : Colors.white,
           border: Border.all(
@@ -414,6 +414,7 @@ class _HomePageState extends State<HomePage> {
           children: [
             Icon(
               Icons.search,
+              size: 20,
               color: isDarkMode ? Colors.white : Colors.black,
             ),
             Expanded(
