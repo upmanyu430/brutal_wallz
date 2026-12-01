@@ -241,52 +241,67 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
 
-              // Animated full-screen wallpaper inspection modal
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOutCubic,
-                top: isModalOpen ? 0 : size.height,
-                bottom: isModalOpen ? 0 : -size.height,
-                left: 0,
-                right: 0,
-                onEnd: () {
-                  if (!isModalOpen && mounted) {
-                    setState(() {
-                      selectedWallpaper = null;
-                    });
-                  }
-                },
-                child: IgnorePointer(
-                  ignoring: !isModalOpen,
-                  child: _buildModal(),
+              // Animated full-screen wallpaper inspection modal (composite-only slide)
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: AnimatedSlide(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOutCubic,
+                    offset: isModalOpen ? Offset.zero : const Offset(0, 1),
+                    onEnd: () {
+                      if (!isModalOpen && mounted) {
+                        setState(() {
+                          selectedWallpaper = null;
+                        });
+                      }
+                    },
+                    child: IgnorePointer(
+                      ignoring: !isModalOpen,
+                      child: _buildModal(),
+                    ),
+                  ),
                 ),
               ),
 
-              // Top notification banner / toast with spring ease animation
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutBack,
-                top: isToastVisible ? 20 : -100,
+              // Top notification banner / toast (composite-only slide + fade)
+              Positioned(
+                top: 20,
                 left: 20,
                 right: 20,
-                child: Material(
-                  color: Colors.transparent,
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: yellow,
-                      border: Border.all(color: Colors.black, width: 4),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.black, offset: Offset(4, 4)),
-                      ],
-                    ),
-                    child: Text(
-                      toastMessage,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: Colors.black,
+                child: IgnorePointer(
+                  ignoring: !isToastVisible,
+                  child: RepaintBoundary(
+                    child: AnimatedSlide(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutBack,
+                      offset:
+                          isToastVisible ? Offset.zero : const Offset(0, -2.5),
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 200),
+                        opacity: isToastVisible ? 1.0 : 0.0,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: yellow,
+                              border: Border.all(color: Colors.black, width: 4),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Colors.black, offset: Offset(4, 4)),
+                              ],
+                            ),
+                            child: Text(
+                              toastMessage,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

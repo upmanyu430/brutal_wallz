@@ -608,14 +608,14 @@ void main() {
 
       // The success toast MUST still be visible!
       expect(find.text('APPLIED TO HOME SCREEN!'), findsOneWidget);
-      // Verify the toast banner is still in visible position (top: 20, not -100)
-      final positioned = tester.widget<AnimatedPositioned>(
+      // Verify the toast banner is still in visible position (Offset.zero, not slid offscreen)
+      final slide = tester.widget<AnimatedSlide>(
         find.ancestor(
           of: find.text('APPLIED TO HOME SCREEN!'),
-          matching: find.byType(AnimatedPositioned),
+          matching: find.byType(AnimatedSlide),
         ),
       );
-      expect(positioned.top, equals(20));
+      expect(slide.offset, equals(Offset.zero));
 
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
