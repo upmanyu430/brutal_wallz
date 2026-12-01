@@ -195,6 +195,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final isTablet = size.shortestSide >= 600;
     final bool canPop = !isModalOpen &&
         selectedWallpaper == null &&
         _currentIndex == 0 &&
@@ -231,7 +232,16 @@ class _HomePageState extends State<HomePage> {
               // Persistent bottom navigation bar (hidden when on-screen keyboard is active)
               if (MediaQuery.viewInsetsOf(context).bottom == 0)
                 Positioned(
-                    bottom: 0, left: 0, right: 0, child: _buildBottomNav()),
+                  bottom: isTablet ? 20 : 0,
+                  left: 0,
+                  right: 0,
+                  child: isTablet
+                      ? SafeArea(
+                          top: false,
+                          child: Center(child: _buildBottomNav(isTablet: true)),
+                        )
+                      : _buildBottomNav(isTablet: false),
+                ),
 
               // Animated full-screen wallpaper inspection modal
               AnimatedPositioned(
@@ -1782,9 +1792,43 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// Builds the persistent neo-brutalist bottom navigation bar container.
-  Widget _buildBottomNav() {
+  /// On tablets, renders as a compact floating dock; on phones, docks full-width.
+  Widget _buildBottomNav({required bool isTablet}) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final row = Padding(
+      padding: const EdgeInsets.only(right: 4, bottom: 4),
+      child: Row(
+        children: [
+          _buildNavTab(Icons.home, yellow, 0, isTablet: isTablet),
+          _buildNavTab(Icons.favorite, pink, 1, isTablet: isTablet),
+          _buildNavTab(Icons.settings, green, 2, isTablet: isTablet),
+        ],
+      ),
+    );
+
+    if (isTablet) {
+      return Container(
+        key: const ValueKey('floating_tablet_bottom_nav'),
+        width: 280,
+        decoration: BoxDecoration(
+          color: Colors.black,
+          border: Border.all(
+            color: isDarkMode ? Colors.white70 : Colors.black,
+            width: 4,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: isDarkMode ? Colors.black87 : Colors.black,
+              offset: const Offset(6, 6),
+            ),
+          ],
+        ),
+        child: row,
+      );
+    }
+
     return Container(
+      key: const ValueKey('docked_phone_bottom_nav'),
       decoration: BoxDecoration(
         color: Colors.black,
         border: Border(
@@ -1796,22 +1840,18 @@ class _HomePageState extends State<HomePage> {
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.only(right: 4, bottom: 4),
-          child: Row(
-            children: [
-              _buildNavTab(Icons.home, yellow, 0),
-              _buildNavTab(Icons.favorite, pink, 1),
-              _buildNavTab(Icons.settings, green, 2),
-            ],
-          ),
-        ),
+        child: row,
       ),
     );
   }
 
   /// Builds an individual tab button in the bottom navigation bar.
-  Widget _buildNavTab(IconData icon, Color color, int index) {
+  Widget _buildNavTab(
+    IconData icon,
+    Color color,
+    int index, {
+    required bool isTablet,
+  }) {
     final isSelected = _currentIndex == index;
     return Expanded(
       child: BrutalButton(
@@ -1827,8 +1867,8 @@ class _HomePageState extends State<HomePage> {
           });
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Icon(icon, size: 24, color: Colors.black),
+          padding: EdgeInsets.symmetric(vertical: isTablet ? 10 : 12),
+          child: Icon(icon, size: isTablet ? 20 : 24, color: Colors.black),
         ),
       ),
     );
