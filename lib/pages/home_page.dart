@@ -12,6 +12,7 @@ import 'package:brutal_wallz/components/brutal_refresh_indicator.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gal/gal.dart';
 import 'package:brutal_wallz/globals/themes.dart';
+import 'package:brutal_wallz/services/haptic_service.dart';
 import 'dart:convert';
 import 'package:brutal_wallz/main.dart';
 
@@ -436,6 +437,7 @@ class _HomePageState extends State<HomePage> {
             if (_searchQuery.isNotEmpty)
               GestureDetector(
                 onTap: () {
+                  HapticService.instance.trigger(BrutalHapticType.selection);
                   _searchController.clear();
                   setState(() {
                     _searchQuery = '';
@@ -516,6 +518,8 @@ class _HomePageState extends State<HomePage> {
         itemBuilder: (context, index) => BrutalButton(
           color: Colors.white,
           shadowOffset: 4,
+          hapticType: BrutalHapticType.light,
+          hapticOnTapUp: true,
           onTap: () => openWallpaper(list[index]),
           child: Stack(
             fit: StackFit.expand,
@@ -587,6 +591,7 @@ class _HomePageState extends State<HomePage> {
                     color: isDarkMode ? const Color(0xFF202026) : Colors.white,
                     borderColor: isDarkMode ? Colors.white70 : Colors.black,
                     shadowOffset: 4,
+                    hapticType: BrutalHapticType.light,
                     onTap: () => setState(() => isPreviewMode = false),
                     child: Center(
                       child: Text(
@@ -625,6 +630,7 @@ class _HomePageState extends State<HomePage> {
                     color: isDarkMode ? const Color(0xFF202026) : Colors.white,
                     borderColor: isDarkMode ? Colors.white70 : Colors.black,
                     shadowOffset: 4,
+                    hapticType: BrutalHapticType.light,
                     onTap: closeWallpaper,
                     child: Icon(Icons.arrow_back,
                         color: isDarkMode ? Colors.white : Colors.black),
@@ -641,6 +647,7 @@ class _HomePageState extends State<HomePage> {
                             isDarkMode ? const Color(0xFF202026) : Colors.white,
                         borderColor: isDarkMode ? Colors.white70 : Colors.black,
                         shadowOffset: 4,
+                        hapticType: BrutalHapticType.light,
                         onTap: () => setState(() => isPreviewMode = true),
                         child: Icon(Icons.remove_red_eye,
                             color: isDarkMode ? Colors.white : Colors.black),
@@ -659,6 +666,7 @@ class _HomePageState extends State<HomePage> {
                             ? Colors.white70
                             : Colors.black,
                         shadowOffset: 4,
+                        hapticType: BrutalHapticType.none,
                         onTap: () => toggleFavorite(wall),
                         child: Icon(
                           isFav ? Icons.favorite : Icons.favorite_border,
@@ -742,6 +750,9 @@ class _HomePageState extends State<HomePage> {
                         child: BrutalButton(
                           color: green,
                           shadowOffset: 6,
+                          hapticType: _isApplyingWallpaper
+                              ? BrutalHapticType.none
+                              : BrutalHapticType.light,
                           onTap: _isApplyingWallpaper ? () {} : setWallpaper,
                           child: Center(
                             child: Text(
@@ -764,6 +775,9 @@ class _HomePageState extends State<HomePage> {
                       child: BrutalButton(
                         color: isDarkMode ? Colors.white : Colors.black,
                         shadowOffset: 6,
+                        hapticType: _isDownloading
+                            ? BrutalHapticType.none
+                            : BrutalHapticType.medium,
                         onTap: _isDownloading ? () {} : downloadWallpaper,
                         child: Center(
                           child: Icon(
@@ -865,8 +879,10 @@ class _HomePageState extends State<HomePage> {
 
   /// Adds or removes [wall] from the [favorites] list.
   void toggleFavorite(WallpaperModel wall) {
-    HapticFeedback.heavyImpact();
     final isAlreadyFav = favorites.any((f) => f.id == wall.id);
+    HapticService.instance.trigger(
+      isAlreadyFav ? BrutalHapticType.light : BrutalHapticType.medium,
+    );
     setState(() {
       if (isAlreadyFav) {
         favorites.removeWhere((f) => f.id == wall.id);
@@ -897,7 +913,6 @@ class _HomePageState extends State<HomePage> {
   void setWallpaper() {
     if (_isBottomSheetOpen || _isApplyingWallpaper) return;
     _isBottomSheetOpen = true;
-    HapticFeedback.heavyImpact();
     bool optionSelected = false;
     showModalBottomSheet<void>(
       context: context,
@@ -1124,6 +1139,11 @@ class _HomePageState extends State<HomePage> {
       if (selectedWallpaper?.id == currentWallpaper.id) {
         closeWallpaper();
       }
+      HapticService.instance
+          .trigger(BrutalHapticType.success, bypassCooldown: true);
+    } else {
+      HapticService.instance
+          .trigger(BrutalHapticType.error, bypassCooldown: true);
     }
     showToast(result ? 'APPLIED TO $label!' : 'FAILED — TRY AGAIN');
   }
@@ -1150,13 +1170,25 @@ class _HomePageState extends State<HomePage> {
 
       await Gal.putImage(localPath);
 
-      if (mounted) showToast('SAVED TO GALLERY!');
+      if (mounted) {
+        HapticService.instance
+            .trigger(BrutalHapticType.success, bypassCooldown: true);
+        showToast('SAVED TO GALLERY!');
+      }
     } on GalException catch (e) {
       debugPrint('downloadWallpaper GalException: ${e.type}');
-      if (mounted) showToast('SAVE FAILED — ${e.type.message.toUpperCase()}');
+      if (mounted) {
+        HapticService.instance
+            .trigger(BrutalHapticType.error, bypassCooldown: true);
+        showToast('SAVE FAILED — ${e.type.message.toUpperCase()}');
+      }
     } catch (e) {
       debugPrint('downloadWallpaper error: $e');
-      if (mounted) showToast('SAVE FAILED — TRY AGAIN');
+      if (mounted) {
+        HapticService.instance
+            .trigger(BrutalHapticType.error, bypassCooldown: true);
+        showToast('SAVE FAILED — TRY AGAIN');
+      }
     } finally {
       if (mounted) setState(() => _isDownloading = false);
     }
@@ -1305,6 +1337,7 @@ class _HomePageState extends State<HomePage> {
             color: cardColor,
             borderColor: cardBorderColor,
             shadowOffset: 4,
+            hapticType: BrutalHapticType.selection,
             onTap: () {
               final currentAppState = AppState.of(context, listen: false);
               final isDark = currentAppState.theme == darkTheme ||
@@ -1337,9 +1370,61 @@ class _HomePageState extends State<HomePage> {
                   inactiveTrackColor:
                       isDarkMode ? const Color(0xFF3F3F46) : Colors.grey[300],
                   onChanged: (val) {
+                    HapticService.instance.trigger(BrutalHapticType.selection);
                     AppState.of(context, listen: false).changeTheme(
                       val ? darkTheme : lightTheme,
                     );
+                  },
+                ),
+              ),
+            ),
+          ),
+          // Haptic Feedback toggle row
+          BrutalButton(
+            color: cardColor,
+            borderColor: cardBorderColor,
+            shadowOffset: 4,
+            hapticType: BrutalHapticType.none,
+            onTap: () {
+              final currentAppState = AppState.of(context, listen: false);
+              final next = !currentAppState.hapticsEnabled;
+              currentAppState.setHapticsEnabled(next);
+              if (next) {
+                HapticService.instance.trigger(BrutalHapticType.selection);
+              }
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  'Haptic Feedback',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: titleColor,
+                  ),
+                ),
+                subtitle: Text(
+                  appState.hapticsEnabled
+                      ? 'Tactile feedback enabled'
+                      : 'Tactile feedback muted',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                    color: subtitleColor,
+                  ),
+                ),
+                trailing: Switch(
+                  value: appState.hapticsEnabled,
+                  thumbColor: const WidgetStatePropertyAll<Color>(Colors.black),
+                  activeTrackColor: green,
+                  inactiveTrackColor:
+                      isDarkMode ? const Color(0xFF3F3F46) : Colors.grey[300],
+                  onChanged: (val) {
+                    AppState.of(context, listen: false).setHapticsEnabled(val);
+                    if (val) {
+                      HapticService.instance.trigger(BrutalHapticType.selection);
+                    }
                   },
                 ),
               ),
@@ -1350,6 +1435,7 @@ class _HomePageState extends State<HomePage> {
             color: cardColor,
             borderColor: cardBorderColor,
             shadowOffset: 4,
+            hapticType: BrutalHapticType.light,
             onTap: _showStorageDialog,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1379,11 +1465,14 @@ class _HomePageState extends State<HomePage> {
             color: cardColor,
             borderColor: cardBorderColor,
             shadowOffset: 4,
+            hapticType: BrutalHapticType.none,
             onTap: () {
               if (favorites.isEmpty) {
+                HapticService.instance.trigger(BrutalHapticType.warning);
                 showToast('NO FAVORITES TO CLEAR');
                 return;
               }
+              HapticService.instance.trigger(BrutalHapticType.light);
               _showClearFavoritesDialog();
             },
             child: Padding(
@@ -1417,6 +1506,7 @@ class _HomePageState extends State<HomePage> {
             color: isDarkMode ? const Color(0xFF26201A) : orange,
             borderColor: isDarkMode ? orange : Colors.black,
             shadowOffset: 4,
+            hapticType: BrutalHapticType.light,
             onTap: _showAboutDialog,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1502,6 +1592,7 @@ class _HomePageState extends State<HomePage> {
                             isDarkMode ? const Color(0xFF33333A) : Colors.white,
                         borderColor: isDarkMode ? Colors.white54 : Colors.black,
                         shadowOffset: 4,
+                        hapticType: BrutalHapticType.light,
                         onTap: () => Navigator.of(ctx).pop(),
                         child: Center(
                           child: Padding(
@@ -1529,12 +1620,17 @@ class _HomePageState extends State<HomePage> {
                       child: BrutalButton(
                         color: pink,
                         shadowOffset: 4,
+                        hapticType: BrutalHapticType.heavy,
                         onTap: () {
                           Navigator.of(ctx).pop();
                           setState(() {
                             favorites.clear();
                           });
                           sharedPrefs.remove('favorites');
+                          HapticService.instance.trigger(
+                            BrutalHapticType.success,
+                            bypassCooldown: true,
+                          );
                           showToast('FAVORITES CLEARED!');
                         },
                         child: const Center(
@@ -1616,6 +1712,7 @@ class _HomePageState extends State<HomePage> {
                             isDarkMode ? const Color(0xFF33333A) : Colors.white,
                         borderColor: isDarkMode ? Colors.white54 : Colors.black,
                         shadowOffset: 4,
+                        hapticType: BrutalHapticType.light,
                         onTap: () => Navigator.of(ctx).pop(),
                         child: Center(
                           child: Padding(
@@ -1643,11 +1740,16 @@ class _HomePageState extends State<HomePage> {
                       child: BrutalButton(
                         color: yellow,
                         shadowOffset: 4,
+                        hapticType: BrutalHapticType.heavy,
                         onTap: () async {
                           Navigator.of(ctx).pop();
                           await DefaultCacheManager().emptyCache();
                           await _calculateCacheSize();
                           if (mounted) {
+                            HapticService.instance.trigger(
+                              BrutalHapticType.success,
+                              bypassCooldown: true,
+                            );
                             showToast('CACHE CLEARED!');
                           }
                         },
@@ -1716,6 +1818,7 @@ class _HomePageState extends State<HomePage> {
         color: color,
         shadowOffset: 4,
         borderWidth: 2.0,
+        hapticType: BrutalHapticType.selection,
         // Active visual state is pressed into shadow when unselected, popping out when selected
         isActive: !isSelected,
         onTap: () {
