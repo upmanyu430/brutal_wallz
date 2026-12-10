@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Neo-brutalist light theme configuration.
-/// Uses an off-white/cream paper background (`0xFFF4F0E6`) and monospace typography
-/// ([GoogleFonts.ubuntuSansMono]) for raw, retro-industrial computer aesthetic.
+/// Uses an off-white/cream paper background (`0xFFF4F0E6`) and bold geometric
+/// typography ([GoogleFonts.gabarito]).
 final ThemeData lightTheme = ThemeData(
   scaffoldBackgroundColor: const Color(0xFFF4F0E6),
   colorScheme: const ColorScheme.light(
     surface: Color(0xFFF4F0E6),
   ),
-  textTheme: _makeBold(GoogleFonts.ubuntuSansMonoTextTheme()),
+  fontFamily: GoogleFonts.gabarito().fontFamily,
+  textTheme: _makeBold(GoogleFonts.gabaritoTextTheme()),
 );
 
 /// Neo-brutalist dark theme configuration.
-/// Pairs dark background tones with high-contrast monospace typography.
+/// Pairs dark background tones with high-contrast [GoogleFonts.gabarito] typography.
 final ThemeData darkTheme = ThemeData(
   scaffoldBackgroundColor: const Color(0xFF121214),
   colorScheme: const ColorScheme.dark(
@@ -22,8 +23,9 @@ final ThemeData darkTheme = ThemeData(
     secondary: Color(0xFF4ADE80),
   ),
   cardColor: const Color(0xFF1E1E24),
+  fontFamily: GoogleFonts.gabarito().fontFamily,
   textTheme: _makeBold(
-      GoogleFonts.ubuntuSansMonoTextTheme(ThemeData.dark().textTheme)),
+      GoogleFonts.gabaritoTextTheme(ThemeData.dark().textTheme)),
 );
 
 TextTheme _makeBold(TextTheme textTheme) {

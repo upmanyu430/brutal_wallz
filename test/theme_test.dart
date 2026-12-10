@@ -29,7 +29,7 @@ void main() {
       for (final style in styles) {
         expect(style, isNotNull);
         expect(style!.fontWeight, equals(FontWeight.bold));
-        expect(style.fontFamily, contains('UbuntuSansMono'));
+        expect(style.fontFamily, contains('Gabarito'));
       }
     }
   });
