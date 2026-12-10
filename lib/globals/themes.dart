@@ -13,13 +13,20 @@ final ThemeData lightTheme = ThemeData(
   textTheme: _makeBold(GoogleFonts.gabaritoTextTheme()),
 );
 
-/// Neo-brutalist dark theme configuration.
+/// Neo-brutalist dark theme configuration (static fallback).
 /// Pairs dark background tones with high-contrast [GoogleFonts.gabarito] typography.
 final ThemeData darkTheme = ThemeData(
+  brightness: Brightness.dark,
   scaffoldBackgroundColor: const Color(0xFF121214),
   colorScheme: const ColorScheme.dark(
-    surface: Color(0xFF1E1E24),
+    surface: Color(0xFF121214),
+    surfaceContainer: Color(0xFF1E1E24),
+    surfaceContainerHigh: Color(0xFF202026),
+    surfaceContainerHighest: Color(0xFF33333A),
+    onSurface: Colors.white,
+    onSurfaceVariant: Color(0xFFA1A1AA),
     primary: Color(0xFFFACC15),
+    onPrimary: Colors.black,
     secondary: Color(0xFF4ADE80),
   ),
   cardColor: const Color(0xFF1E1E24),
@@ -27,6 +34,23 @@ final ThemeData darkTheme = ThemeData(
   textTheme: _makeBold(
       GoogleFonts.gabaritoTextTheme(ThemeData.dark().textTheme)),
 );
+
+/// Builds the dark [ThemeData] using OS Material You [dynamicScheme] when
+/// available, or falls back to the static neo-brutalist [darkTheme].
+ThemeData buildDarkTheme([ColorScheme? dynamicScheme]) {
+  if (dynamicScheme == null) return darkTheme;
+
+  final scheme = dynamicScheme.copyWith(brightness: Brightness.dark);
+  return ThemeData(
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: scheme.surface,
+    cardColor: scheme.surfaceContainerHigh,
+    colorScheme: scheme,
+    fontFamily: GoogleFonts.gabarito().fontFamily,
+    textTheme: _makeBold(
+        GoogleFonts.gabaritoTextTheme(ThemeData.dark().textTheme)),
+  );
+}
 
 TextTheme _makeBold(TextTheme textTheme) {
   return textTheme.copyWith(
