@@ -103,7 +103,10 @@ class _HomePageState extends State<HomePage> {
     final seenImages = <String>{};
     final matches = <WallpaperModel>[];
 
-    for (final wall in appState.wallpapers) {
+    final source = appState.allWallpapers.isNotEmpty
+        ? appState.allWallpapers
+        : appState.wallpapers;
+    for (final wall in source) {
       if (!seenImages.add(wall.imageUrl)) continue;
       final title = wall.title.toLowerCase();
       final lowerTags = wall.tags.map((t) => t.toLowerCase()).toList();
@@ -158,7 +161,10 @@ class _HomePageState extends State<HomePage> {
     if (!_scrollController.hasClients || _searchQuery.trim().isNotEmpty) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
-      AppState.of(context, listen: false).loadMore();
+      final appState = AppState.of(context, listen: false);
+      if (appState.hasMore) {
+        appState.loadMore();
+      }
     }
   }
 
