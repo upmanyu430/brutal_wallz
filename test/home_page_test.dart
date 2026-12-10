@@ -315,44 +315,34 @@ void main() {
     await tester.tap(settingsNavFinder);
     await tester.pumpAndSettle();
 
-    // Verify Dark Mode row exists
-    expect(find.text('Dark Mode'), findsOneWidget);
+    // Verify Theme selector exists with Light enabled by default
+    expect(find.text('Theme'), findsOneWidget);
     expect(find.text('Light theme enabled'), findsOneWidget);
+    expect(find.text('SYSTEM'), findsOneWidget);
+    expect(find.text('LIGHT'), findsOneWidget);
+    expect(find.text('DARK'), findsOneWidget);
+    expect(appState.themeMode, ThemeMode.light);
 
-    final switchFinder = find.descendant(
-      of: find.ancestor(
-        of: find.text('Dark Mode'),
-        matching: find.byType(ListTile),
-      ),
-      matching: find.byType(Switch),
-    );
-    expect(switchFinder, findsOneWidget);
-    expect(tester.widget<Switch>(switchFinder).value, isFalse);
-    expect(appState.theme, lightTheme);
-
-    // Tap the switch to toggle to dark mode
-    await tester.tap(switchFinder);
+    // Tap DARK to switch to dark mode
+    await tester.tap(find.text('DARK'));
     await tester.pumpAndSettle();
 
-    expect(appState.theme, darkTheme);
-    expect(tester.widget<Switch>(switchFinder).value, isTrue);
-    expect(find.text('Dark theme enabled'), findsOneWidget);
+    expect(appState.themeMode, ThemeMode.dark);
+    expect(find.text('Dark theme enabled (Dynamic)'), findsOneWidget);
 
-    // Tap again to toggle back to light mode
-    await tester.tap(switchFinder);
+    // Tap SYSTEM to follow system theme
+    await tester.tap(find.text('SYSTEM'));
     await tester.pumpAndSettle();
 
-    expect(appState.theme, lightTheme);
-    expect(tester.widget<Switch>(switchFinder).value, isFalse);
+    expect(appState.themeMode, ThemeMode.system);
+    expect(find.text('Following system theme'), findsOneWidget);
+
+    // Tap LIGHT to switch back to light mode
+    await tester.tap(find.text('LIGHT'));
+    await tester.pumpAndSettle();
+
+    expect(appState.themeMode, ThemeMode.light);
     expect(find.text('Light theme enabled'), findsOneWidget);
-
-    // Tap the row button directly to toggle to dark mode
-    await tester.tap(find.text('Dark Mode'));
-    await tester.pumpAndSettle();
-
-    expect(appState.theme, darkTheme);
-    expect(tester.widget<Switch>(switchFinder).value, isTrue);
-    expect(find.text('Dark theme enabled'), findsOneWidget);
   });
 
   testWidgets(
@@ -656,6 +646,77 @@ void main() {
     tester.view.physicalSize = const Size(1280, 800);
     await tester.pumpAndSettle();
     expect(currentColumns(), 6);
+  });
+
+  testWidgets(
+      'Settings theme selector switches System/Light/Dark and uses dynamic dark surfaces',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const dynamicDark = ColorScheme.dark(
+      surface: Color(0xFF101820),
+      surfaceContainerHigh: Color(0xFF1F2A36),
+      surfaceContainerHighest: Color(0xFF2B3948),
+      primary: Color(0xFF7DD3FC),
+      onPrimary: Color(0xFF002433),
+    );
+
+    final appState = AppState();
+    await tester.runAsync(() async {
+      await appState.fetchWallpapers();
+    });
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppState>.value(
+        value: appState,
+        child: Builder(
+          builder: (context) {
+            final mode = AppState.of(context).themeMode;
+            return MaterialApp(
+              themeMode: mode,
+              theme: lightTheme,
+              darkTheme: buildDarkTheme(dynamicDark),
+              home: const HomePage(),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Navigate to Settings tab
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SYSTEM'), findsOneWidget);
+    expect(find.text('LIGHT'), findsOneWidget);
+    expect(find.text('DARK'), findsOneWidget);
+    expect(find.text('Light theme enabled'), findsOneWidget);
+
+    // Switch to Dark mode
+    await tester.tap(find.text('DARK'));
+    await tester.pumpAndSettle();
+    expect(appState.themeMode, ThemeMode.dark);
+    expect(find.text('Dark theme enabled (Dynamic)'), findsOneWidget);
+
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.backgroundColor, const Color(0xFF101820));
+
+    // Switch to System mode
+    await tester.tap(find.text('SYSTEM'));
+    await tester.pumpAndSettle();
+    expect(appState.themeMode, ThemeMode.system);
+    expect(find.text('Following system theme'), findsOneWidget);
+
+    // Switch back to Light mode -> default cream surface
+    await tester.tap(find.text('LIGHT'));
+    await tester.pumpAndSettle();
+    expect(appState.themeMode, ThemeMode.light);
+    final lightScaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(lightScaffold.backgroundColor, const Color(0xFFF4F0E6));
   });
 }
 

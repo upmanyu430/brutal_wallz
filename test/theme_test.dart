@@ -33,4 +33,33 @@ void main() {
       }
     }
   });
+
+  test('lightTheme keeps default cream surface', () {
+    expect(lightTheme.brightness, equals(Brightness.light));
+    expect(lightTheme.scaffoldBackgroundColor, equals(const Color(0xFFF4F0E6)));
+    expect(lightTheme.colorScheme.surface, equals(const Color(0xFFF4F0E6)));
+  });
+
+  test('buildDarkTheme returns fallback darkTheme when dynamicScheme is null',
+      () {
+    expect(buildDarkTheme(null), equals(darkTheme));
+  });
+
+  test('buildDarkTheme applies dynamic ColorScheme surfaces and primary', () {
+    const dynamicScheme = ColorScheme.dark(
+      surface: Color(0xFF101418),
+      surfaceContainer: Color(0xFF1A2026),
+      surfaceContainerHigh: Color(0xFF242B33),
+      primary: Color(0xFF80CBC4),
+      onPrimary: Color(0xFF003733),
+    );
+
+    final theme = buildDarkTheme(dynamicScheme);
+    expect(theme.brightness, equals(Brightness.dark));
+    expect(theme.scaffoldBackgroundColor, equals(const Color(0xFF101418)));
+    expect(theme.cardColor, equals(const Color(0xFF242B33)));
+    expect(theme.colorScheme.primary, equals(const Color(0xFF80CBC4)));
+    expect(theme.textTheme.bodyMedium!.fontWeight, equals(FontWeight.bold));
+    expect(theme.textTheme.bodyMedium!.fontFamily, contains('Gabarito'));
+  });
 }
