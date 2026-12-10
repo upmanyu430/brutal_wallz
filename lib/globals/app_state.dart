@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:brutal_wallz/globals/themes.dart';
 import 'package:brutal_wallz/main.dart';
 import 'package:brutal_wallz/models/wallpaper_model.dart';
 import 'package:brutal_wallz/services/haptic_service.dart';
@@ -12,6 +11,7 @@ import 'package:provider/provider.dart';
 class AppState extends ChangeNotifier {
   /// Default constructor for [AppState].
   AppState() {
+    _loadThemeMode();
     _loadHapticsPreference();
   }
 
@@ -22,17 +22,37 @@ class AppState extends ChangeNotifier {
     return Provider.of<AppState>(context, listen: listen);
   }
 
-  /// Internal theme state variable, defaulting to neo-brutalist light theme.
-  ThemeData _theme = lightTheme;
+  static const String _themeModePrefsKey = 'theme_mode';
 
-  /// Current active [ThemeData] applied across the app.
-  ThemeData get theme {
-    return _theme;
+  /// Active theme mode (system, light, or dark), defaulting to light.
+  ThemeMode _themeMode = ThemeMode.light;
+
+  /// Current active [ThemeMode] applied across the app.
+  ThemeMode get themeMode => _themeMode;
+
+  void _loadThemeMode() {
+    try {
+      final stored = sharedPrefs.getString(_themeModePrefsKey);
+      _themeMode = switch (stored) {
+        'system' => ThemeMode.system,
+        'dark' => ThemeMode.dark,
+        'light' || _ => ThemeMode.light,
+      };
+    } catch (_) {
+      // sharedPrefs may be uninitialized in isolated unit tests.
+      _themeMode = ThemeMode.light;
+    }
   }
 
-  /// Updates the active theme and notifies all dependent UI listeners to rebuild.
-  void changeTheme(ThemeData theme) {
-    _theme = theme;
+  /// Updates the active [ThemeMode], persists it, and notifies listeners.
+  void setThemeMode(ThemeMode mode) {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    try {
+      sharedPrefs.setString(_themeModePrefsKey, mode.name);
+    } catch (_) {
+      // Ignore persistence errors when sharedPrefs is uninitialized in tests.
+    }
     notifyListeners();
   }
 

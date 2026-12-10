@@ -1,8 +1,10 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:brutal_wallz/globals/app_state.dart';
 import 'package:brutal_wallz/globals/router.dart';
+import 'package:brutal_wallz/globals/themes.dart';
 
 /// Global instance of [SharedPreferences] used for persistent key-value storage.
 late final SharedPreferences sharedPrefs;
@@ -34,13 +36,20 @@ class MyApp extends StatelessWidget {
         // Provide the global reactive application state (themes, wallpapers, UI flags)
         ChangeNotifierProvider<AppState>(create: (context) => AppState()),
       ],
-      builder: (context, child) => MaterialApp.router(
-        title: 'BRUTAL WALLZ',
-        debugShowCheckedModeBanner: false,
-        // Dynamically apply current theme from AppState
-        theme: AppState.of(context).theme,
-        // App routing configuration using GoRouter
-        routerConfig: appRouter,
+      builder: (context, child) => DynamicColorBuilder(
+        builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
+          return MaterialApp.router(
+            title: 'BRUTAL WALLZ',
+            debugShowCheckedModeBanner: false,
+            themeMode: AppState.of(context).themeMode,
+            // Light mode always stays the default neo-brutalist theme
+            theme: lightTheme,
+            // Dark mode uses OS dynamic colors when available, with static fallback
+            darkTheme: buildDarkTheme(darkDynamic),
+            // App routing configuration using GoRouter
+            routerConfig: appRouter,
+          );
+        },
       ),
     );
   }
