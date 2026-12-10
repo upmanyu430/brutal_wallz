@@ -990,7 +990,7 @@ class _HomePageState extends State<HomePage> {
                 child: BrutalButton(
                   color: yellow,
                   shadowOffset: 4,
-                  onTap: () => selectOption(AsyncWallpaper.HOME_SCREEN),
+                  onTap: () => selectOption(AsyncWallpaper.homeScreen),
                   child: const Center(
                     child: Text(
                       'HOME SCREEN',
@@ -1009,7 +1009,7 @@ class _HomePageState extends State<HomePage> {
                 child: BrutalButton(
                   color: blue,
                   shadowOffset: 4,
-                  onTap: () => selectOption(AsyncWallpaper.LOCK_SCREEN),
+                  onTap: () => selectOption(AsyncWallpaper.lockScreen),
                   child: const Center(
                     child: Text(
                       'LOCK SCREEN',
@@ -1028,7 +1028,7 @@ class _HomePageState extends State<HomePage> {
                 child: BrutalButton(
                   color: green,
                   shadowOffset: 4,
-                  onTap: () => selectOption(AsyncWallpaper.BOTH_SCREENS),
+                  onTap: () => selectOption(AsyncWallpaper.bothScreens),
                   child: const Center(
                     child: Text(
                       'BOTH',
@@ -1112,17 +1112,17 @@ class _HomePageState extends State<HomePage> {
   /// success or failure toast once the platform call resolves.
   ///
   /// [wallpaperLocation] must be one of:
-  /// - [AsyncWallpaper.HOME_SCREEN]
-  /// - [AsyncWallpaper.LOCK_SCREEN]
-  /// - [AsyncWallpaper.BOTH_SCREENS]
+  /// - [AsyncWallpaper.homeScreen]
+  /// - [AsyncWallpaper.lockScreen]
+  /// - [AsyncWallpaper.bothScreens]
   Future<void> _applyWallpaper(int wallpaperLocation) async {
     final currentWallpaper = selectedWallpaper;
     if (currentWallpaper == null || _isApplyingWallpaper) return;
     final wallpaperUrl = currentWallpaper.imageUrl;
 
-    final label = wallpaperLocation == AsyncWallpaper.HOME_SCREEN
+    final label = wallpaperLocation == AsyncWallpaper.homeScreen
         ? 'HOME SCREEN'
-        : wallpaperLocation == AsyncWallpaper.LOCK_SCREEN
+        : wallpaperLocation == AsyncWallpaper.lockScreen
             ? 'LOCK SCREEN'
             : 'BOTH';
 

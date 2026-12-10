@@ -6,18 +6,18 @@ class WallpaperService {
   static const MethodChannel _channel = MethodChannel('async_wallpaper');
 
   /// Target Home Screen wallpaper
-  static const int HOME_SCREEN = 1;
+  static const int homeScreen = 1;
 
   /// Target Lock Screen wallpaper
-  static const int LOCK_SCREEN = 2;
+  static const int lockScreen = 2;
 
   /// Target both Home and Lock Screen wallpapers
-  static const int BOTH_SCREENS = 3;
+  static const int bothScreens = 3;
 
   /// Sets device wallpaper from a local file path.
   static Future<bool> setWallpaperFromFile({
     required String filePath,
-    int wallpaperLocation = BOTH_SCREENS,
+    int wallpaperLocation = bothScreens,
     bool goToHome = false,
   }) async {
     final options = {
@@ -27,13 +27,13 @@ class WallpaperService {
 
     final String method;
     switch (wallpaperLocation) {
-      case HOME_SCREEN:
+      case homeScreen:
         method = 'set_home_wallpaper_file';
         break;
-      case LOCK_SCREEN:
+      case lockScreen:
         method = 'set_lock_wallpaper_file';
         break;
-      case BOTH_SCREENS:
+      case bothScreens:
       default:
         method = 'set_both_wallpaper_file';
         break;
@@ -46,7 +46,7 @@ class WallpaperService {
   /// Sets device wallpaper from a remote image URL.
   static Future<bool> setWallpaper({
     required String url,
-    int wallpaperLocation = BOTH_SCREENS,
+    int wallpaperLocation = bothScreens,
     bool goToHome = false,
   }) async {
     final options = {
@@ -56,13 +56,13 @@ class WallpaperService {
 
     final String method;
     switch (wallpaperLocation) {
-      case HOME_SCREEN:
+      case homeScreen:
         method = 'set_home_wallpaper';
         break;
-      case LOCK_SCREEN:
+      case lockScreen:
         method = 'set_lock_wallpaper';
         break;
-      case BOTH_SCREENS:
+      case bothScreens:
       default:
         method = 'set_both_wallpaper';
         break;
