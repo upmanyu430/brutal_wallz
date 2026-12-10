@@ -558,7 +558,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final expectedCount = appState.wallpapers
-          .where((w) => w.tags.any((t) => t.toLowerCase().contains(term)))
+          .where((w) => w.tags.any((t) => t.toLowerCase().startsWith(term)))
           .length;
       expect(expectedCount, greaterThan(0),
           reason: 'Dataset should have wallpapers tagged $term');
@@ -567,6 +567,23 @@ void main() {
       final gridView = tester.widget<GridView>(find.byType(GridView));
       expect(gridView.childrenDelegate.estimatedChildCount, expectedCount);
     }
+
+    // Partial category string like 'gen' should not match all 'general' wallpapers
+    await tester.enterText(searchField, 'gen');
+    await tester.pumpAndSettle();
+    expect(find.text('NO WALLPAPERS FOUND'), findsOneWidget);
+
+    // Search deduplicates loadMore() clones
+    await appState.loadMore();
+    await tester.enterText(searchField, 'green');
+    await tester.pumpAndSettle();
+    final uniqueGreenCount = appState.wallpapers
+        .where((w) => w.tags.any((t) => t.toLowerCase().startsWith('green')))
+        .map((w) => w.imageUrl)
+        .toSet()
+        .length;
+    final dedupedGrid = tester.widget<GridView>(find.byType(GridView));
+    expect(dedupedGrid.childrenDelegate.estimatedChildCount, uniqueGreenCount);
 
     // Tap clear button and verify text and full list are restored
     final clearIcon = find.byIcon(Icons.close);
