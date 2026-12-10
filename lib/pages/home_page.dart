@@ -751,75 +751,52 @@ class _HomePageState extends State<HomePage> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            child: Row(
               spacing: 16,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: yellow,
-                    border: Border.all(color: Colors.black, width: 2),
-                  ),
-                  child: Text(
-                    wall.cat,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                Expanded(
+                  child: SizedBox(
+                    height: 60,
+                    child: BrutalButton(
+                      color: green,
+                      shadowOffset: 6,
+                      hapticType: _isApplyingWallpaper
+                          ? BrutalHapticType.none
+                          : BrutalHapticType.light,
+                      onTap: _isApplyingWallpaper ? () {} : setWallpaper,
+                      child: Center(
+                        child: Text(
+                          _isApplyingWallpaper
+                              ? 'APPLYING…'
+                              : 'SET AS WALLPAPER',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                Row(
-                  spacing: 16,
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 60,
-                        child: BrutalButton(
-                          color: green,
-                          shadowOffset: 6,
-                          hapticType: _isApplyingWallpaper
-                              ? BrutalHapticType.none
-                              : BrutalHapticType.light,
-                          onTap: _isApplyingWallpaper ? () {} : setWallpaper,
-                          child: Center(
-                            child: Text(
-                              _isApplyingWallpaper
-                                  ? 'APPLYING…'
-                                  : 'SET AS WALLPAPER',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ),
+                SizedBox(
+                  width: 60,
+                  height: 60,
+                  child: BrutalButton(
+                    color: isDarkMode ? Colors.white : Colors.black,
+                    shadowOffset: 6,
+                    hapticType: _isDownloading
+                        ? BrutalHapticType.none
+                        : BrutalHapticType.medium,
+                    onTap: _isDownloading ? () {} : downloadWallpaper,
+                    child: Center(
+                      child: Icon(
+                        Icons.arrow_downward,
+                        color: isDarkMode ? Colors.black : Colors.white,
+                        size: 28,
                       ),
                     ),
-                    SizedBox(
-                      width: 60,
-                      height: 60,
-                      child: BrutalButton(
-                        color: isDarkMode ? Colors.white : Colors.black,
-                        shadowOffset: 6,
-                        hapticType: _isDownloading
-                            ? BrutalHapticType.none
-                            : BrutalHapticType.medium,
-                        onTap: _isDownloading ? () {} : downloadWallpaper,
-                        child: Center(
-                          child: Icon(
-                            Icons.arrow_downward,
-                            color: isDarkMode ? Colors.black : Colors.white,
-                            size: 28,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),

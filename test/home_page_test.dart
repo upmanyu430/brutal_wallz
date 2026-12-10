@@ -87,9 +87,9 @@ void main() {
     expect(find.text('DOWNLOADING\u2026'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    // Verify modal hides numeric wallpaper title and displays category badge
+    // Verify modal hides numeric wallpaper title and category badge
     expect(find.text(appState.wallpapers.first.title), findsNothing);
-    expect(find.text(appState.wallpapers.first.cat), findsOneWidget);
+    expect(find.text(appState.wallpapers.first.cat), findsNothing);
 
     // 3. Verify Modal has InteractiveViewer with AssetImage
     final interactiveViewerFinder = find.byType(InteractiveViewer);
