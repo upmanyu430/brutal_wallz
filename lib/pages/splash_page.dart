@@ -26,15 +26,12 @@ class SplashPage extends StatefulWidget {
 class _SplashPageState extends State<SplashPage>
     with SingleTickerProviderStateMixin {
   static const Color _yellow = Color(0xFFFDE047);
-  static const Color _pink = Color(0xFFF9A8D4);
-  static const Color _blue = Color(0xFF93C5FD);
 
   late final AnimationController _ctrl;
   late final Animation<double> _logoScale;
   late final Animation<double> _shadowProgress;
   late final Animation<double> _titleFade;
   late final Animation<double> _titleOffset;
-  late final Animation<double> _accentReveal;
   late final Animation<double> _progressSweep;
   late final Animation<double> _exitFade;
   late final Animation<double> _exitScale;
@@ -75,13 +72,6 @@ class _SplashPageState extends State<SplashPage>
       CurvedAnimation(
         parent: _ctrl,
         curve: const Interval(0.22, 0.56, curve: Curves.easeOutCubic),
-      ),
-    );
-
-    _accentReveal = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _ctrl,
-        curve: const Interval(0.36, 0.66, curve: Curves.easeOutCubic),
       ),
     );
 
@@ -189,51 +179,16 @@ class _SplashPageState extends State<SplashPage>
                         opacity: _titleFade.value,
                         child: Transform.translate(
                           offset: Offset(0, _titleOffset.value),
-                          child: Column(
-                            children: [
-                              Text(
-                                'BRUTAL WALLZ.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -1.2,
-                                  height: 1.0,
-                                  color: inkColor,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              // Expanding Neo-Brutalist Accent Strip (composite-only scaleX)
-                              SizedBox(
-                                width: 144,
-                                height: 10,
-                                child: Transform.scale(
-                                  scaleX: _accentReveal.value,
-                                  alignment: Alignment.center,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: Colors.black,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: const [
-                                        Expanded(
-                                          child: ColoredBox(color: _yellow),
-                                        ),
-                                        Expanded(
-                                          child: ColoredBox(color: _pink),
-                                        ),
-                                        Expanded(
-                                          child: ColoredBox(color: _blue),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                          child: Text(
+                            'BRUTAL WALLZ.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -1.2,
+                              height: 1.0,
+                              color: inkColor,
+                            ),
                           ),
                         ),
                       ),
