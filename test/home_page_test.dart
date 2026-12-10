@@ -557,7 +557,7 @@ void main() {
       await tester.enterText(searchField, term);
       await tester.pumpAndSettle();
 
-      final expectedCount = appState.wallpapers
+      final expectedCount = appState.allWallpapers
           .where((w) => w.tags.any((t) => t.toLowerCase().startsWith(term)))
           .length;
       expect(expectedCount, greaterThan(0),
@@ -573,13 +573,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('NO WALLPAPERS FOUND'), findsOneWidget);
 
-    // Search deduplicates loadMore() clones
+    // Search deduplicates and searches across full catalog even after loadMore()
     final loadMoreFuture = appState.loadMore();
     await tester.pump(const Duration(milliseconds: 1600));
     await loadMoreFuture;
     await tester.enterText(searchField, 'green');
     await tester.pumpAndSettle();
-    final uniqueGreenCount = appState.wallpapers
+    final uniqueGreenCount = appState.allWallpapers
         .where((w) => w.tags.any((t) => t.toLowerCase().startsWith('green')))
         .map((w) => w.imageUrl)
         .toSet()

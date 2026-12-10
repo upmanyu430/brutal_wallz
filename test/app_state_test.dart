@@ -46,10 +46,14 @@ void main() {
     await expectLater(state.refreshWallpapers(), completes);
   });
 
-  test('loadMore increments currentPage and appends slice of wallpapers', () async {
+  test('loadMore increments currentPage and appends unique slice of wallpapers',
+      () async {
     final state = AppState();
     await state.fetchWallpapers();
     final initialCount = state.wallpapers.length;
+    expect(initialCount, 24);
+    expect(state.allWallpapers.length, greaterThan(initialCount));
+    expect(state.hasMore, isTrue);
     expect(state.currentPage, 1);
     expect(state.isFetchingMore, isFalse);
 
@@ -59,7 +63,21 @@ void main() {
 
     expect(state.isFetchingMore, isFalse);
     expect(state.currentPage, 2);
-    expect(state.wallpapers.length, initialCount + 6);
+    expect(state.wallpapers.length, initialCount + 18);
+
+    // Exhaust remaining pages and verify no duplicates are ever added
+    while (state.hasMore) {
+      await state.loadMore();
+    }
+    expect(state.wallpapers.length, state.allWallpapers.length);
+    final uniqueUrls = state.wallpapers.map((w) => w.imageUrl).toSet();
+    expect(uniqueUrls.length, state.wallpapers.length);
+
+    // Subsequent loadMore when hasMore is false is a no-op
+    final pageBefore = state.currentPage;
+    await state.loadMore();
+    expect(state.currentPage, pageBefore);
+    expect(state.wallpapers.length, state.allWallpapers.length);
   });
 
   test('loadMore short-circuits when isLoading or isFetchingMore is true', () async {
@@ -78,7 +96,7 @@ void main() {
     // Simulate paginated state
     await state.loadMore();
     expect(state.currentPage, 2);
-    expect(state.wallpapers.length, initialCount + 6);
+    expect(state.wallpapers.length, initialCount + 18);
 
     // Refresh collection
     await state.refreshWallpapers();
