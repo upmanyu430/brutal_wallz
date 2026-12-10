@@ -31,7 +31,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(BrutalLogoMark), findsOneWidget);
-    expect(find.text('BRUTAL WALLZ.'), findsOneWidget);
+    expect(find.text('BRUTAL WALLZ.'), findsNothing);
 
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
     expect(find.text('HOME_TARGET'), findsOneWidget);

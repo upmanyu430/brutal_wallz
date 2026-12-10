@@ -31,7 +31,6 @@ class _SplashPageState extends State<SplashPage>
   late final Animation<double> _logoScale;
   late final Animation<double> _shadowProgress;
   late final Animation<double> _titleFade;
-  late final Animation<double> _titleOffset;
   late final Animation<double> _progressSweep;
   late final Animation<double> _exitFade;
   late final Animation<double> _exitScale;
@@ -65,13 +64,6 @@ class _SplashPageState extends State<SplashPage>
       CurvedAnimation(
         parent: _ctrl,
         curve: const Interval(0.22, 0.54, curve: Curves.easeOut),
-      ),
-    );
-
-    _titleOffset = Tween<double>(begin: 18.0, end: 0.0).animate(
-      CurvedAnimation(
-        parent: _ctrl,
-        curve: const Interval(0.22, 0.56, curve: Curves.easeOutCubic),
       ),
     );
 
@@ -144,7 +136,6 @@ class _SplashPageState extends State<SplashPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final inkColor = isDark ? const Color(0xFFF4F0E6) : Colors.black;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -171,25 +162,6 @@ class _SplashPageState extends State<SplashPage>
                         child: BrutalLogoMark(
                           size: 132,
                           shadowProgress: _shadowProgress.value,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      // Staggered Wordmark Reveal
-                      Opacity(
-                        opacity: _titleFade.value,
-                        child: Transform.translate(
-                          offset: Offset(0, _titleOffset.value),
-                          child: Text(
-                            'BRUTAL WALLZ.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -1.2,
-                              height: 1.0,
-                              color: inkColor,
-                            ),
-                          ),
                         ),
                       ),
                       const Spacer(flex: 3),
