@@ -67,8 +67,20 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// In-memory cache of loaded wallpaper models.
+  static const int _initialPageSize = 24;
+  static const int _pageSize = 18;
+
+  /// Full deduplicated catalog of bundled wallpapers.
+  List<WallpaperModel> _allWallpapers = [];
+
+  /// Read-only view of the full wallpaper catalog for search across all pages.
+  List<WallpaperModel> get allWallpapers => _allWallpapers;
+
+  /// In-memory slice of progressively loaded wallpaper models.
   List<WallpaperModel> wallpapers = [];
+
+  /// Whether additional unloaded wallpapers remain in [_allWallpapers].
+  bool get hasMore => wallpapers.length < _allWallpapers.length;
 
   /// Indicates whether wallpapers are actively being fetched or decoded.
   bool isLoading = false;
@@ -99,10 +111,14 @@ class AppState extends ChangeNotifier {
       // Decode the raw JSON string into a list of dynamic map objects
       final List<dynamic> data = jsonDecode(jsonString) as List<dynamic>;
 
-      // Map each JSON entry to a strongly typed WallpaperModel instance
-      wallpapers = data
+      // Map each JSON entry to a strongly typed WallpaperModel instance,
+      // deduplicating by imageUrl to prevent repeated items.
+      final seenImages = <String>{};
+      _allWallpapers = data
           .map((json) => WallpaperModel.fromJson(json as Map<String, dynamic>))
+          .where((wall) => seenImages.add(wall.imageUrl))
           .toList();
+      wallpapers = _allWallpapers.take(_initialPageSize).toList();
     } catch (e) {
       // Log errors in debug mode and record a user-friendly error message
       debugPrint('Error fetching wallpapers: $e');
@@ -114,9 +130,9 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Loads more wallpapers for pagination.
+  /// Loads the next page of unique wallpapers without duplicating items.
   Future<void> loadMore() async {
-    if (isFetchingMore || isLoading) return;
+    if (isFetchingMore || isLoading || !hasMore) return;
 
     isFetchingMore = true;
     notifyListeners();
@@ -124,14 +140,8 @@ class AppState extends ChangeNotifier {
     try {
       await Future.delayed(const Duration(milliseconds: 1500));
       currentPage++;
-      wallpapers.addAll(wallpapers.take(6).map((e) => WallpaperModel(
-            id: '${e.id}_$currentPage',
-            title: e.title,
-            cat: e.cat,
-            imageUrl: e.imageUrl,
-            thumbnailUrl: e.thumbnailUrl,
-            tags: e.tags,
-          )));
+      final nextSlice = _allWallpapers.skip(wallpapers.length).take(_pageSize);
+      wallpapers.addAll(nextSlice);
     } finally {
       isFetchingMore = false;
       notifyListeners();
@@ -145,6 +155,7 @@ class AppState extends ChangeNotifier {
     currentPage = 1;
     await Future.delayed(const Duration(milliseconds: 1500));
     wallpapers.clear();
+    _allWallpapers.clear();
     await fetchWallpapers();
   }
 }
