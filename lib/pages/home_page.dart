@@ -92,21 +92,41 @@ class _HomePageState extends State<HomePage> {
   late final TextEditingController _searchController;
 
   /// Returns wallpaper models matching the current [_searchQuery] filter
-  /// by checking title, category, and color/aesthetic tags.
+  /// by matching color/aesthetic tags (prefix match) and title, deduplicated
+  /// by image path and ranked with primary-color matches first.
   List<WallpaperModel> get filteredWallpapers {
     final appState = AppState.of(context);
     final query = _searchQuery.trim().toLowerCase();
     if (query.isEmpty) return appState.wallpapers;
 
     final terms = query.split(RegExp(r'\s+'));
-    return appState.wallpapers.where((wall) {
+    final seenImages = <String>{};
+    final matches = <WallpaperModel>[];
+
+    for (final wall in appState.wallpapers) {
+      if (!seenImages.add(wall.imageUrl)) continue;
       final title = wall.title.toLowerCase();
-      final cat = wall.cat.toLowerCase();
-      return terms.every((term) =>
-          title.contains(term) ||
-          cat.contains(term) ||
-          wall.tags.any((tag) => tag.toLowerCase().contains(term)));
-    }).toList();
+      final lowerTags = wall.tags.map((t) => t.toLowerCase()).toList();
+      final isMatch = terms.every((term) =>
+          lowerTags.any((tag) => tag.startsWith(term)) ||
+          title.contains(term));
+      if (isMatch) {
+        matches.add(wall);
+      }
+    }
+
+    // Prioritize wallpapers where the primary (first) tag matches the first term
+    final primaryTerm = terms.first;
+    matches.sort((a, b) {
+      final aPrimary =
+          a.tags.isNotEmpty && a.tags.first.toLowerCase().startsWith(primaryTerm);
+      final bPrimary =
+          b.tags.isNotEmpty && b.tags.first.toLowerCase().startsWith(primaryTerm);
+      if (aPrimary == bPrimary) return 0;
+      return aPrimary ? -1 : 1;
+    });
+
+    return matches;
   }
 
   @override
@@ -443,7 +463,7 @@ class _HomePageState extends State<HomePage> {
                 },
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: 'SEARCH AESTHETICS',
+                  hintText: 'SEARCH BY COLOR (DARK, BLUE, GREEN...)',
                   hintStyle: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: isDarkMode ? const Color(0xFFA1A1AA) : Colors.grey,
@@ -547,6 +567,7 @@ class _HomePageState extends State<HomePage> {
         ),
         itemCount: list.length,
         itemBuilder: (context, index) => BrutalButton(
+          key: ValueKey(list[index].id),
           color: Colors.white,
           shadowOffset: 4,
           hapticType: BrutalHapticType.light,
