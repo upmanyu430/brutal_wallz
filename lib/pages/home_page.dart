@@ -463,7 +463,7 @@ class _HomePageState extends State<HomePage> {
                 },
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: 'SEARCH BY COLOR (DARK, BLUE, GREEN...)',
+                  hintText: 'SEARCH AESTHETICS',
                   hintStyle: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: isDarkMode ? const Color(0xFFA1A1AA) : Colors.grey,

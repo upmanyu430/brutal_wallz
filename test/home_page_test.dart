@@ -574,7 +574,9 @@ void main() {
     expect(find.text('NO WALLPAPERS FOUND'), findsOneWidget);
 
     // Search deduplicates loadMore() clones
-    await appState.loadMore();
+    final loadMoreFuture = appState.loadMore();
+    await tester.pump(const Duration(milliseconds: 1600));
+    await loadMoreFuture;
     await tester.enterText(searchField, 'green');
     await tester.pumpAndSettle();
     final uniqueGreenCount = appState.wallpapers
