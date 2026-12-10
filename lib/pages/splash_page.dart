@@ -173,7 +173,7 @@ class _SplashPageState extends State<SplashPage>
                           width: 180,
                           decoration: BoxDecoration(
                             color: isDark
-                                ? const Color(0xFF1E1E24)
+                                ? theme.colorScheme.surfaceContainer
                                 : Colors.white,
                             border: Border.all(color: Colors.black, width: 2.5),
                             boxShadow: const [

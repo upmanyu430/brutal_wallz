@@ -11,7 +11,6 @@ import 'package:brutal_wallz/components/brutal_button.dart';
 import 'package:brutal_wallz/components/brutal_refresh_indicator.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gal/gal.dart';
-import 'package:brutal_wallz/globals/themes.dart';
 import 'package:brutal_wallz/services/haptic_service.dart';
 import 'dart:convert';
 import 'package:brutal_wallz/main.dart';
@@ -374,7 +373,9 @@ class _HomePageState extends State<HomePage> {
         );
       case 1:
         // Tab 1: Saved Favorites Collection
-        final isDarkModeFav = Theme.of(context).brightness == Brightness.dark;
+        final favTheme = Theme.of(context);
+        final isDarkModeFav = favTheme.brightness == Brightness.dark;
+        final favColors = favTheme.colorScheme;
         return Column(
           children: [
             Container(
@@ -383,8 +384,9 @@ class _HomePageState extends State<HomePage> {
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color:
-                        isDarkModeFav ? const Color(0xFF27272A) : Colors.black,
+                    color: isDarkModeFav
+                        ? favColors.surfaceContainerHighest
+                        : Colors.black,
                     width: 4,
                   ),
                 ),
@@ -407,7 +409,7 @@ class _HomePageState extends State<HomePage> {
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: isDarkModeFav
-                              ? const Color(0xFFA1A1AA)
+                              ? favColors.onSurfaceVariant
                               : Colors.black87,
                         ),
                       ),
@@ -426,13 +428,16 @@ class _HomePageState extends State<HomePage> {
 
   /// Builds the neo-brutalist header container featuring an interactive search input.
   Widget _buildHeader() {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: isDarkMode ? const Color(0xFF27272A) : Colors.black,
+            color:
+                isDarkMode ? colorScheme.surfaceContainerHighest : Colors.black,
             width: 4,
           ),
         ),
@@ -441,7 +446,7 @@ class _HomePageState extends State<HomePage> {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: isDarkMode ? const Color(0xFF202026) : Colors.white,
+          color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
           border: Border.all(
             color: isDarkMode ? Colors.white : Colors.black,
             width: 4,
@@ -472,7 +477,8 @@ class _HomePageState extends State<HomePage> {
                   hintText: 'SEARCH AESTHETICS',
                   hintStyle: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: isDarkMode ? const Color(0xFFA1A1AA) : Colors.grey,
+                    color:
+                        isDarkMode ? colorScheme.onSurfaceVariant : Colors.grey,
                   ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -615,7 +621,9 @@ class _HomePageState extends State<HomePage> {
     }
     final wall = selectedWallpaper!;
     final isFav = favorites.any((f) => f.id == wall.id);
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
 
     if (isPreviewMode) {
       return Material(
@@ -646,7 +654,9 @@ class _HomePageState extends State<HomePage> {
                   height: 50,
                   width: 200,
                   child: BrutalButton(
-                    color: isDarkMode ? const Color(0xFF202026) : Colors.white,
+                    color: isDarkMode
+                        ? colorScheme.surfaceContainerHigh
+                        : Colors.white,
                     borderColor: isDarkMode ? Colors.white70 : Colors.black,
                     shadowOffset: 4,
                     hapticType: BrutalHapticType.light,
@@ -685,7 +695,9 @@ class _HomePageState extends State<HomePage> {
                   width: 50,
                   height: 50,
                   child: BrutalButton(
-                    color: isDarkMode ? const Color(0xFF202026) : Colors.white,
+                    color: isDarkMode
+                        ? colorScheme.surfaceContainerHigh
+                        : Colors.white,
                     borderColor: isDarkMode ? Colors.white70 : Colors.black,
                     shadowOffset: 4,
                     hapticType: BrutalHapticType.light,
@@ -701,8 +713,9 @@ class _HomePageState extends State<HomePage> {
                       width: 50,
                       height: 50,
                       child: BrutalButton(
-                        color:
-                            isDarkMode ? const Color(0xFF202026) : Colors.white,
+                        color: isDarkMode
+                            ? colorScheme.surfaceContainerHigh
+                            : Colors.white,
                         borderColor: isDarkMode ? Colors.white70 : Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,
@@ -718,7 +731,7 @@ class _HomePageState extends State<HomePage> {
                         color: isFav
                             ? pink
                             : (isDarkMode
-                                ? const Color(0xFF202026)
+                                ? colorScheme.surfaceContainerHigh
                                 : Colors.white),
                         borderColor: isDarkMode && !isFav
                             ? Colors.white70
@@ -751,7 +764,7 @@ class _HomePageState extends State<HomePage> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: isDarkMode
-                          ? const Color(0xFF1E1E24)
+                          ? colorScheme.surfaceContainer
                           : Colors.white,
                       border: Border.all(color: borderColor, width: 4),
                       boxShadow: const [
@@ -962,12 +975,13 @@ class _HomePageState extends State<HomePage> {
           _applyWallpaper(location);
         }
 
-        final isDarkModeSheet =
-            Theme.of(sheetContext).brightness == Brightness.dark;
+        final sheetTheme = Theme.of(sheetContext);
+        final isDarkModeSheet = sheetTheme.brightness == Brightness.dark;
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDarkModeSheet ? const Color(0xFF1E1E24) : bg,
+            color:
+                isDarkModeSheet ? sheetTheme.colorScheme.surfaceContainer : bg,
             border: Border(
               top: BorderSide(
                 color: isDarkModeSheet ? Colors.white : Colors.black,
@@ -1231,7 +1245,9 @@ class _HomePageState extends State<HomePage> {
 
   /// Opens the About dialog presenting version details and aesthetic info.
   void _showAboutDialog() {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -1239,7 +1255,7 @@ class _HomePageState extends State<HomePage> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDarkMode ? const Color(0xFF202026) : Colors.white,
+            color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
             border: Border.all(
               color: isDarkMode ? Colors.white : Colors.black,
               width: 4,
@@ -1289,7 +1305,8 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  color: isDarkMode ? const Color(0xFFA1A1AA) : Colors.black87,
+                  color:
+                      isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87,
                 ),
               ),
               Container(
@@ -1340,17 +1357,20 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Builds the Settings page containing notifications, cache management,
+  /// Builds the Settings page containing theme mode, haptics, cache management,
   /// favorites reset, and about dialog triggers.
   Widget _buildSettingsPage() {
     final appState = AppState.of(context);
-    final isDarkMode = appState.theme == darkTheme ||
-        appState.theme.brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
 
-    final cardColor = isDarkMode ? const Color(0xFF202026) : Colors.white;
+    final cardColor =
+        isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white;
     final cardBorderColor = isDarkMode ? Colors.white70 : Colors.black;
     final titleColor = isDarkMode ? Colors.white : Colors.black;
-    final subtitleColor = isDarkMode ? const Color(0xFFA1A1AA) : Colors.black87;
+    final subtitleColor =
+        isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87;
     final iconColor = isDarkMode ? Colors.white : Colors.black;
 
     return SingleChildScrollView(
@@ -1367,51 +1387,95 @@ class _HomePageState extends State<HomePage> {
               color: isDarkMode ? Colors.white : Colors.black,
             ),
           ),
-          // Dark Mode toggle row
-          BrutalButton(
-            color: cardColor,
-            borderColor: cardBorderColor,
-            shadowOffset: 4,
-            hapticType: BrutalHapticType.selection,
-            onTap: () {
-              final currentAppState = AppState.of(context, listen: false);
-              final isDark = currentAppState.theme == darkTheme ||
-                  currentAppState.theme.brightness == Brightness.dark;
-              currentAppState.changeTheme(isDark ? lightTheme : darkTheme);
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                title: Text(
-                  'Dark Mode',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: titleColor,
-                  ),
+          // Theme mode selector (System / Light / Dark)
+          Container(
+            decoration: BoxDecoration(
+              color: cardColor,
+              border: Border.all(color: cardBorderColor, width: 4),
+              boxShadow: [
+                BoxShadow(
+                  color: isDarkMode ? Colors.black87 : Colors.black,
+                  offset: const Offset(4, 4),
                 ),
-                subtitle: Text(
-                  isDarkMode ? 'Dark theme enabled' : 'Light theme enabled',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
-                    color: subtitleColor,
-                  ),
+              ],
+            ),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      'Theme',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: titleColor,
+                      ),
+                    ),
+                    Text(
+                      switch (appState.themeMode) {
+                        ThemeMode.system => 'Following system theme',
+                        ThemeMode.light => 'Light theme enabled',
+                        ThemeMode.dark => 'Dark theme enabled (Dynamic)',
+                      },
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                        color: subtitleColor,
+                      ),
+                    ),
+                  ],
                 ),
-                trailing: Switch(
-                  value: isDarkMode,
-                  thumbColor: const WidgetStatePropertyAll<Color>(Colors.black),
-                  activeTrackColor: green,
-                  inactiveTrackColor:
-                      isDarkMode ? const Color(0xFF3F3F46) : Colors.grey[300],
-                  onChanged: (val) {
-                    HapticService.instance.trigger(BrutalHapticType.selection);
-                    AppState.of(context, listen: false).changeTheme(
-                      val ? darkTheme : lightTheme,
-                    );
-                  },
+                Row(
+                  spacing: 10,
+                  children: [
+                    for (final option in const [
+                      (mode: ThemeMode.system, label: 'SYSTEM'),
+                      (mode: ThemeMode.light, label: 'LIGHT'),
+                      (mode: ThemeMode.dark, label: 'DARK'),
+                    ])
+                      Expanded(
+                        child: SizedBox(
+                          height: 42,
+                          child: BrutalButton(
+                            color: appState.themeMode == option.mode
+                                ? (isDarkMode ? colorScheme.primary : yellow)
+                                : (isDarkMode
+                                    ? colorScheme.surfaceContainerHighest
+                                    : Colors.white),
+                            borderColor: cardBorderColor,
+                            borderWidth: 3,
+                            shadowOffset: 3,
+                            isActive: appState.themeMode == option.mode,
+                            hapticType: BrutalHapticType.selection,
+                            onTap: () {
+                              AppState.of(context, listen: false)
+                                  .setThemeMode(option.mode);
+                            },
+                            child: Center(
+                              child: Text(
+                                option.label,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 12,
+                                  color: appState.themeMode == option.mode
+                                      ? (isDarkMode
+                                          ? colorScheme.onPrimary
+                                          : Colors.black)
+                                      : titleColor,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              ),
+              ],
             ),
           ),
           // Haptic Feedback toggle row
@@ -1451,10 +1515,16 @@ class _HomePageState extends State<HomePage> {
                 ),
                 trailing: Switch(
                   value: appState.hapticsEnabled,
-                  thumbColor: const WidgetStatePropertyAll<Color>(Colors.black),
-                  activeTrackColor: green,
-                  inactiveTrackColor:
-                      isDarkMode ? const Color(0xFF3F3F46) : Colors.grey[300],
+                  thumbColor: WidgetStateProperty.resolveWith((states) {
+                    if (!isDarkMode) return Colors.black;
+                    return states.contains(WidgetState.selected)
+                        ? colorScheme.onPrimary
+                        : colorScheme.onSurfaceVariant;
+                  }),
+                  activeTrackColor: isDarkMode ? colorScheme.primary : green,
+                  inactiveTrackColor: isDarkMode
+                      ? colorScheme.surfaceContainerHighest
+                      : Colors.grey[300],
                   onChanged: (val) {
                     AppState.of(context, listen: false).setHapticsEnabled(val);
                     if (val) {
@@ -1578,7 +1648,9 @@ class _HomePageState extends State<HomePage> {
 
   /// Displays confirmation dialog to empty all wallpapers from the user's favorites list.
   void _showClearFavoritesDialog() {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -1586,7 +1658,7 @@ class _HomePageState extends State<HomePage> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDarkMode ? const Color(0xFF202026) : Colors.white,
+            color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
             border: Border.all(
               color: isDarkMode ? Colors.white : Colors.black,
               width: 4,
@@ -1613,7 +1685,8 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  color: isDarkMode ? const Color(0xFFA1A1AA) : Colors.black87,
+                  color:
+                      isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87,
                 ),
               ),
               Row(
@@ -1623,8 +1696,9 @@ class _HomePageState extends State<HomePage> {
                     child: SizedBox(
                       height: 48,
                       child: BrutalButton(
-                        color:
-                            isDarkMode ? const Color(0xFF33333A) : Colors.white,
+                        color: isDarkMode
+                            ? colorScheme.surfaceContainerHighest
+                            : Colors.white,
                         borderColor: isDarkMode ? Colors.white54 : Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,
@@ -1698,7 +1772,9 @@ class _HomePageState extends State<HomePage> {
 
   /// Displays storage management dialog with option to clear cached data.
   void _showStorageDialog() {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -1706,7 +1782,7 @@ class _HomePageState extends State<HomePage> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDarkMode ? const Color(0xFF202026) : Colors.white,
+            color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
             border: Border.all(
               color: isDarkMode ? Colors.white : Colors.black,
               width: 4,
@@ -1733,7 +1809,8 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  color: isDarkMode ? const Color(0xFFA1A1AA) : Colors.black87,
+                  color:
+                      isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87,
                 ),
               ),
               Row(
@@ -1743,8 +1820,9 @@ class _HomePageState extends State<HomePage> {
                     child: SizedBox(
                       height: 48,
                       child: BrutalButton(
-                        color:
-                            isDarkMode ? const Color(0xFF33333A) : Colors.white,
+                        color: isDarkMode
+                            ? colorScheme.surfaceContainerHighest
+                            : Colors.white,
                         borderColor: isDarkMode ? Colors.white54 : Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,

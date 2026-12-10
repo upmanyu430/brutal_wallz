@@ -60,8 +60,11 @@ class _BrutalRefreshIndicatorState extends State<BrutalRefreshIndicator> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color:
-                                isDark ? const Color(0xFF202026) : Colors.white,
+                            color: isDark
+                                ? Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHigh
+                                : Colors.white,
                             border: Border.all(
                               color: isDark ? Colors.white70 : Colors.black,
                               width: 4,
