@@ -28,6 +28,7 @@ final ThemeData darkTheme = ThemeData(
     primary: Color(0xFFFACC15),
     onPrimary: Colors.black,
     secondary: Color(0xFF4ADE80),
+    outline: Colors.white70,
   ),
   cardColor: const Color(0xFF1E1E24),
   fontFamily: GoogleFonts.gabarito().fontFamily,
@@ -40,7 +41,10 @@ final ThemeData darkTheme = ThemeData(
 ThemeData buildDarkTheme([ColorScheme? dynamicScheme]) {
   if (dynamicScheme == null) return darkTheme;
 
-  final scheme = dynamicScheme.copyWith(brightness: Brightness.dark);
+  final scheme = dynamicScheme.copyWith(
+    brightness: Brightness.dark,
+    outline: dynamicScheme.primary,
+  );
   return ThemeData(
     brightness: Brightness.dark,
     scaffoldBackgroundColor: scheme.surface,

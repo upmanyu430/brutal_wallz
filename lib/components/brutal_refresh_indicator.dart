@@ -66,7 +66,9 @@ class _BrutalRefreshIndicatorState extends State<BrutalRefreshIndicator> {
                                     .surfaceContainerHigh
                                 : Colors.white,
                             border: Border.all(
-                              color: isDark ? Colors.white70 : Colors.black,
+                              color: isDark
+                                  ? Theme.of(context).colorScheme.outline
+                                  : Colors.black,
                               width: 4,
                             ),
                             boxShadow: [

@@ -118,7 +118,9 @@ class _BrutalButtonState extends State<BrutalButton> {
                 color: widget.decoration == null ? widget.color : null,
                 border: Border.all(
                   color: widget.borderColor ??
-                      (isDark ? Colors.white70 : Colors.black),
+                      (isDark
+                          ? Theme.of(context).colorScheme.outline
+                          : Colors.black),
                   width: widget.borderWidth,
                 ),
               ),

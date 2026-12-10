@@ -448,7 +448,7 @@ class _HomePageState extends State<HomePage> {
         decoration: BoxDecoration(
           color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
           border: Border.all(
-            color: isDarkMode ? Colors.white : Colors.black,
+            color: isDarkMode ? colorScheme.outline : Colors.black,
             width: 4,
           ),
           boxShadow: const [
@@ -657,7 +657,8 @@ class _HomePageState extends State<HomePage> {
                     color: isDarkMode
                         ? colorScheme.surfaceContainerHigh
                         : Colors.white,
-                    borderColor: isDarkMode ? Colors.white70 : Colors.black,
+                    borderColor:
+                        isDarkMode ? colorScheme.outline : Colors.black,
                     shadowOffset: 4,
                     hapticType: BrutalHapticType.light,
                     onTap: () => setState(() => isPreviewMode = false),
@@ -679,7 +680,7 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
-    final borderColor = isDarkMode ? Colors.white : Colors.black;
+    final borderColor = isDarkMode ? colorScheme.outline : Colors.black;
 
     return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -698,7 +699,8 @@ class _HomePageState extends State<HomePage> {
                     color: isDarkMode
                         ? colorScheme.surfaceContainerHigh
                         : Colors.white,
-                    borderColor: isDarkMode ? Colors.white70 : Colors.black,
+                    borderColor:
+                        isDarkMode ? colorScheme.outline : Colors.black,
                     shadowOffset: 4,
                     hapticType: BrutalHapticType.light,
                     onTap: closeWallpaper,
@@ -716,7 +718,8 @@ class _HomePageState extends State<HomePage> {
                         color: isDarkMode
                             ? colorScheme.surfaceContainerHigh
                             : Colors.white,
-                        borderColor: isDarkMode ? Colors.white70 : Colors.black,
+                        borderColor:
+                            isDarkMode ? colorScheme.outline : Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,
                         onTap: () => setState(() => isPreviewMode = true),
@@ -734,7 +737,7 @@ class _HomePageState extends State<HomePage> {
                                 ? colorScheme.surfaceContainerHigh
                                 : Colors.white),
                         borderColor: isDarkMode && !isFav
-                            ? Colors.white70
+                            ? colorScheme.outline
                             : Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.none,
@@ -984,7 +987,9 @@ class _HomePageState extends State<HomePage> {
                 isDarkModeSheet ? sheetTheme.colorScheme.surfaceContainer : bg,
             border: Border(
               top: BorderSide(
-                color: isDarkModeSheet ? Colors.white : Colors.black,
+                color: isDarkModeSheet
+                    ? sheetTheme.colorScheme.outline
+                    : Colors.black,
                 width: 4,
               ),
             ),
@@ -1257,7 +1262,7 @@ class _HomePageState extends State<HomePage> {
           decoration: BoxDecoration(
             color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
             border: Border.all(
-              color: isDarkMode ? Colors.white : Colors.black,
+              color: isDarkMode ? colorScheme.outline : Colors.black,
               width: 4,
             ),
             boxShadow: const [
@@ -1367,7 +1372,7 @@ class _HomePageState extends State<HomePage> {
 
     final cardColor =
         isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white;
-    final cardBorderColor = isDarkMode ? Colors.white70 : Colors.black;
+    final cardBorderColor = isDarkMode ? colorScheme.outline : Colors.black;
     final titleColor = isDarkMode ? Colors.white : Colors.black;
     final subtitleColor =
         isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87;
@@ -1660,7 +1665,7 @@ class _HomePageState extends State<HomePage> {
           decoration: BoxDecoration(
             color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
             border: Border.all(
-              color: isDarkMode ? Colors.white : Colors.black,
+              color: isDarkMode ? colorScheme.outline : Colors.black,
               width: 4,
             ),
             boxShadow: const [
@@ -1699,7 +1704,8 @@ class _HomePageState extends State<HomePage> {
                         color: isDarkMode
                             ? colorScheme.surfaceContainerHighest
                             : Colors.white,
-                        borderColor: isDarkMode ? Colors.white54 : Colors.black,
+                        borderColor:
+                            isDarkMode ? colorScheme.outline : Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,
                         onTap: () => Navigator.of(ctx).pop(),
@@ -1784,7 +1790,7 @@ class _HomePageState extends State<HomePage> {
           decoration: BoxDecoration(
             color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
             border: Border.all(
-              color: isDarkMode ? Colors.white : Colors.black,
+              color: isDarkMode ? colorScheme.outline : Colors.black,
               width: 4,
             ),
             boxShadow: const [
@@ -1823,7 +1829,8 @@ class _HomePageState extends State<HomePage> {
                         color: isDarkMode
                             ? colorScheme.surfaceContainerHighest
                             : Colors.white,
-                        borderColor: isDarkMode ? Colors.white54 : Colors.black,
+                        borderColor:
+                            isDarkMode ? colorScheme.outline : Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,
                         onTap: () => Navigator.of(ctx).pop(),
@@ -1907,7 +1914,9 @@ class _HomePageState extends State<HomePage> {
       decoration: BoxDecoration(
         color: Colors.black,
         border: Border.all(
-          color: isDarkMode ? Colors.white70 : Colors.black,
+          color: isDarkMode
+              ? Theme.of(context).colorScheme.outline
+              : Colors.black,
           width: 4,
         ),
         boxShadow: [

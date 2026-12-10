@@ -59,6 +59,7 @@ void main() {
     expect(theme.scaffoldBackgroundColor, equals(const Color(0xFF101418)));
     expect(theme.cardColor, equals(const Color(0xFF242B33)));
     expect(theme.colorScheme.primary, equals(const Color(0xFF80CBC4)));
+    expect(theme.colorScheme.outline, equals(const Color(0xFF80CBC4)));
     expect(theme.textTheme.bodyMedium!.fontWeight, equals(FontWeight.bold));
     expect(theme.textTheme.bodyMedium!.fontFamily, contains('Gabarito'));
   });
