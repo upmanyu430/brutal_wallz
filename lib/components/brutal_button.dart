@@ -68,10 +68,8 @@ class _BrutalButtonState extends State<BrutalButton> {
   Widget build(BuildContext context) {
     // Button is rendered in pressed state if tapped or marked active externally
     final active = isPressed || widget.isActive;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final resolvedShadowColor =
-        widget.shadowColor ?? (isDark ? Colors.black87 : Colors.black);
+    final resolvedShadowColor = widget.shadowColor ?? Colors.black;
 
     return GestureDetector(
       // When tap starts, sink the button into its shadow
@@ -117,10 +115,7 @@ class _BrutalButtonState extends State<BrutalButton> {
               decoration: (widget.decoration ?? const BoxDecoration()).copyWith(
                 color: widget.decoration == null ? widget.color : null,
                 border: Border.all(
-                  color: widget.borderColor ??
-                      (isDark
-                          ? Theme.of(context).colorScheme.outline
-                          : Colors.black),
+                  color: widget.borderColor ?? Colors.black,
                   width: widget.borderWidth,
                 ),
               ),

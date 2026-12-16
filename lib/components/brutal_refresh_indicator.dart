@@ -36,7 +36,6 @@ class _BrutalRefreshIndicatorState extends State<BrutalRefreshIndicator> {
         Widget child,
         IndicatorController controller,
       ) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
         return AnimatedBuilder(
           animation: controller,
           child: RepaintBoundary(child: child),
@@ -60,21 +59,15 @@ class _BrutalRefreshIndicatorState extends State<BrutalRefreshIndicator> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerHigh
-                                : Colors.white,
+                            color: Colors.white,
                             border: Border.all(
-                              color: isDark
-                                  ? Theme.of(context).colorScheme.outline
-                                  : Colors.black,
+                              color: Colors.black,
                               width: 4,
                             ),
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(
-                                color: isDark ? Colors.black87 : Colors.black,
-                                offset: const Offset(4, 4),
+                                color: Colors.black,
+                                offset: Offset(4, 4),
                               ),
                             ],
                           ),

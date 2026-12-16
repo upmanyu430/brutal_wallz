@@ -6,12 +6,11 @@ import 'package:brutal_wallz/models/wallpaper_model.dart';
 import 'package:brutal_wallz/services/haptic_service.dart';
 import 'package:provider/provider.dart';
 
-/// Global application state manager responsible for theme management,
-/// haptic preference, wallpaper asset loading, and notifying listeners of state updates.
+/// Global application state manager responsible for haptic preference,
+/// wallpaper asset loading, and notifying listeners of state updates.
 class AppState extends ChangeNotifier {
   /// Default constructor for [AppState].
   AppState() {
-    _loadThemeMode();
     _loadHapticsPreference();
   }
 
@@ -20,40 +19,6 @@ class AppState extends ChangeNotifier {
   /// (e.g. inside event handlers or lifecycle callbacks).
   factory AppState.of(BuildContext context, {bool listen = true}) {
     return Provider.of<AppState>(context, listen: listen);
-  }
-
-  static const String _themeModePrefsKey = 'theme_mode';
-
-  /// Active theme mode (system, light, or dark), defaulting to light.
-  ThemeMode _themeMode = ThemeMode.light;
-
-  /// Current active [ThemeMode] applied across the app.
-  ThemeMode get themeMode => _themeMode;
-
-  void _loadThemeMode() {
-    try {
-      final stored = sharedPrefs.getString(_themeModePrefsKey);
-      _themeMode = switch (stored) {
-        'system' => ThemeMode.system,
-        'dark' => ThemeMode.dark,
-        'light' || _ => ThemeMode.light,
-      };
-    } catch (_) {
-      // sharedPrefs may be uninitialized in isolated unit tests.
-      _themeMode = ThemeMode.light;
-    }
-  }
-
-  /// Updates the active [ThemeMode], persists it, and notifies listeners.
-  void setThemeMode(ThemeMode mode) {
-    if (_themeMode == mode) return;
-    _themeMode = mode;
-    try {
-      sharedPrefs.setString(_themeModePrefsKey, mode.name);
-    } catch (_) {
-      // Ignore persistence errors when sharedPrefs is uninitialized in tests.
-    }
-    notifyListeners();
   }
 
   static const String _hapticsPrefsKey = 'haptics_enabled';

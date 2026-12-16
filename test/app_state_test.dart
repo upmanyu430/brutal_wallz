@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brutal_wallz/globals/app_state.dart';
 
@@ -105,25 +104,6 @@ void main() {
     expect(state.wallpapers.length, initialCount);
     expect(state.isLoading, isFalse);
     expect(state.isFetchingMore, isFalse);
-  });
-
-  test('themeMode defaults to light and setThemeMode updates and notifies', () {
-    final state = AppState();
-    expect(state.themeMode, ThemeMode.light);
-
-    var notifications = 0;
-    state.addListener(() => notifications++);
-
-    state.setThemeMode(ThemeMode.light);
-    expect(notifications, 0);
-
-    state.setThemeMode(ThemeMode.dark);
-    expect(state.themeMode, ThemeMode.dark);
-    expect(notifications, 1);
-
-    state.setThemeMode(ThemeMode.system);
-    expect(state.themeMode, ThemeMode.system);
-    expect(notifications, 2);
   });
 }
 

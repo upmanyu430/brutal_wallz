@@ -135,7 +135,6 @@ class _SplashPageState extends State<SplashPage>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -172,9 +171,7 @@ class _SplashPageState extends State<SplashPage>
                           height: 12,
                           width: 180,
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? theme.colorScheme.surfaceContainer
-                                : Colors.white,
+                            color: Colors.white,
                             border: Border.all(color: Colors.black, width: 2.5),
                             boxShadow: const [
                               BoxShadow(

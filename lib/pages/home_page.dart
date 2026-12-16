@@ -373,44 +373,37 @@ class _HomePageState extends State<HomePage> {
         );
       case 1:
         // Tab 1: Saved Favorites Collection
-        final favTheme = Theme.of(context);
-        final isDarkModeFav = favTheme.brightness == Brightness.dark;
-        final favColors = favTheme.colorScheme;
         return Column(
           children: [
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: isDarkModeFav
-                        ? favColors.surfaceContainerHighest
-                        : Colors.black,
+                    color: Colors.black,
                     width: 4,
                   ),
                 ),
               ),
-              child: Text(
+              child: const Text(
                 'FAVORITES',
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.w900,
-                  color: isDarkModeFav ? Colors.white : Colors.black,
+                  color: Colors.black,
                 ),
               ),
             ),
             Expanded(
               child: favorites.isEmpty
-                  ? Center(
+                  ? const Center(
                       child: Text(
                         'NO FAVORITES YET',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: isDarkModeFav
-                              ? favColors.onSurfaceVariant
-                              : Colors.black87,
+                          color: Colors.black87,
                         ),
                       ),
                     )
@@ -428,16 +421,12 @@ class _HomePageState extends State<HomePage> {
 
   /// Builds the neo-brutalist header container featuring an interactive search input.
   Widget _buildHeader() {
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color:
-                isDarkMode ? colorScheme.surfaceContainerHighest : Colors.black,
+            color: Colors.black,
             width: 4,
           ),
         ),
@@ -446,9 +435,9 @@ class _HomePageState extends State<HomePage> {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
+          color: Colors.white,
           border: Border.all(
-            color: isDarkMode ? colorScheme.outline : Colors.black,
+            color: Colors.black,
             width: 4,
           ),
           boxShadow: const [
@@ -458,10 +447,10 @@ class _HomePageState extends State<HomePage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.search,
               size: 20,
-              color: isDarkMode ? Colors.white : Colors.black,
+              color: Colors.black,
             ),
             Expanded(
               child: TextField(
@@ -472,20 +461,19 @@ class _HomePageState extends State<HomePage> {
                     _searchQuery = val;
                   });
                 },
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   isDense: true,
                   hintText: 'SEARCH AESTHETICS',
                   hintStyle: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color:
-                        isDarkMode ? colorScheme.onSurfaceVariant : Colors.grey,
+                    color: Colors.grey,
                   ),
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12),
                 ),
-                style: TextStyle(
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: isDarkMode ? Colors.white : Colors.black,
+                  color: Colors.black,
                 ),
               ),
             ),
@@ -499,9 +487,9 @@ class _HomePageState extends State<HomePage> {
                     _searchQuery = '';
                   });
                 },
-                child: Icon(
+                child: const Icon(
                   Icons.close,
-                  color: isDarkMode ? Colors.white : Colors.black,
+                  color: Colors.black,
                 ),
               ),
           ],
@@ -621,9 +609,6 @@ class _HomePageState extends State<HomePage> {
     }
     final wall = selectedWallpaper!;
     final isFav = favorites.any((f) => f.id == wall.id);
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
 
     if (isPreviewMode) {
       return Material(
@@ -654,20 +639,17 @@ class _HomePageState extends State<HomePage> {
                   height: 50,
                   width: 200,
                   child: BrutalButton(
-                    color: isDarkMode
-                        ? colorScheme.surfaceContainerHigh
-                        : Colors.white,
-                    borderColor:
-                        isDarkMode ? colorScheme.outline : Colors.black,
+                    color: Colors.white,
+                    borderColor: Colors.black,
                     shadowOffset: 4,
                     hapticType: BrutalHapticType.light,
                     onTap: () => setState(() => isPreviewMode = false),
-                    child: Center(
+                    child: const Center(
                       child: Text(
                         'EXIT PREVIEW',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: isDarkMode ? Colors.white : Colors.black,
+                          color: Colors.black,
                         ),
                       ),
                     ),
@@ -679,8 +661,6 @@ class _HomePageState extends State<HomePage> {
         ),
       );
     }
-
-    final borderColor = isDarkMode ? colorScheme.outline : Colors.black;
 
     return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -696,16 +676,12 @@ class _HomePageState extends State<HomePage> {
                   width: 50,
                   height: 50,
                   child: BrutalButton(
-                    color: isDarkMode
-                        ? colorScheme.surfaceContainerHigh
-                        : Colors.white,
-                    borderColor:
-                        isDarkMode ? colorScheme.outline : Colors.black,
+                    color: Colors.white,
+                    borderColor: Colors.black,
                     shadowOffset: 4,
                     hapticType: BrutalHapticType.light,
                     onTap: closeWallpaper,
-                    child: Icon(Icons.arrow_back,
-                        color: isDarkMode ? Colors.white : Colors.black),
+                    child: const Icon(Icons.arrow_back, color: Colors.black),
                   ),
                 ),
                 Row(
@@ -715,38 +691,27 @@ class _HomePageState extends State<HomePage> {
                       width: 50,
                       height: 50,
                       child: BrutalButton(
-                        color: isDarkMode
-                            ? colorScheme.surfaceContainerHigh
-                            : Colors.white,
-                        borderColor:
-                            isDarkMode ? colorScheme.outline : Colors.black,
+                        color: Colors.white,
+                        borderColor: Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,
                         onTap: () => setState(() => isPreviewMode = true),
-                        child: Icon(Icons.remove_red_eye,
-                            color: isDarkMode ? Colors.white : Colors.black),
+                        child: const Icon(Icons.remove_red_eye,
+                            color: Colors.black),
                       ),
                     ),
                     SizedBox(
                       width: 50,
                       height: 50,
                       child: BrutalButton(
-                        color: isFav
-                            ? pink
-                            : (isDarkMode
-                                ? colorScheme.surfaceContainerHigh
-                                : Colors.white),
-                        borderColor: isDarkMode && !isFav
-                            ? colorScheme.outline
-                            : Colors.black,
+                        color: isFav ? pink : Colors.white,
+                        borderColor: Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.none,
                         onTap: () => toggleFavorite(wall),
                         child: Icon(
                           isFav ? Icons.favorite : Icons.favorite_border,
-                          color: isFav
-                              ? Colors.black
-                              : (isDarkMode ? Colors.white : Colors.black),
+                          color: Colors.black,
                         ),
                       ),
                     ),
@@ -766,10 +731,8 @@ class _HomePageState extends State<HomePage> {
                   aspectRatio: 9 / 16,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: isDarkMode
-                          ? colorScheme.surfaceContainer
-                          : Colors.white,
-                      border: Border.all(color: borderColor, width: 4),
+                      color: Colors.white,
+                      border: Border.all(color: Colors.black, width: 4),
                       boxShadow: const [
                         BoxShadow(color: Colors.black, offset: Offset(6, 6)),
                       ],
@@ -826,16 +789,16 @@ class _HomePageState extends State<HomePage> {
                   width: 60,
                   height: 60,
                   child: BrutalButton(
-                    color: isDarkMode ? Colors.white : Colors.black,
+                    color: Colors.black,
                     shadowOffset: 6,
                     hapticType: _isDownloading
                         ? BrutalHapticType.none
                         : BrutalHapticType.medium,
                     onTap: _isDownloading ? () {} : downloadWallpaper,
-                    child: Center(
+                    child: const Center(
                       child: Icon(
                         Icons.arrow_downward,
-                        color: isDarkMode ? Colors.black : Colors.white,
+                        color: Colors.white,
                         size: 28,
                       ),
                     ),
@@ -978,18 +941,13 @@ class _HomePageState extends State<HomePage> {
           _applyWallpaper(location);
         }
 
-        final sheetTheme = Theme.of(sheetContext);
-        final isDarkModeSheet = sheetTheme.brightness == Brightness.dark;
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color:
-                isDarkModeSheet ? sheetTheme.colorScheme.surfaceContainer : bg,
-            border: Border(
+            color: bg,
+            border: const Border(
               top: BorderSide(
-                color: isDarkModeSheet
-                    ? sheetTheme.colorScheme.outline
-                    : Colors.black,
+                color: Colors.black,
                 width: 4,
               ),
             ),
@@ -998,12 +956,12 @@ class _HomePageState extends State<HomePage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              const Text(
                 'APPLY TO:',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
-                  color: isDarkModeSheet ? Colors.white : Colors.black,
+                  color: Colors.black,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -1250,9 +1208,6 @@ class _HomePageState extends State<HomePage> {
 
   /// Opens the About dialog presenting version details and aesthetic info.
   void _showAboutDialog() {
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -1260,9 +1215,9 @@ class _HomePageState extends State<HomePage> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
+            color: Colors.white,
             border: Border.all(
-              color: isDarkMode ? colorScheme.outline : Colors.black,
+              color: Colors.black,
               width: 4,
             ),
             boxShadow: const [
@@ -1277,12 +1232,12 @@ class _HomePageState extends State<HomePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  const Text(
                     'ABOUT',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
-                      color: isDarkMode ? Colors.white : Colors.black,
+                      color: Colors.black,
                     ),
                   ),
                   Container(
@@ -1305,33 +1260,30 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-              Text(
+              const Text(
                 'Brutal Wallz delivers high-voltage, neo-brutalist wallpaper aesthetics for bold setups.',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  color:
-                      isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87,
+                  color: Colors.black87,
                 ),
               ),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: isDarkMode
-                      ? blue.withValues(alpha: 0.15)
-                      : blue.withValues(alpha: 0.3),
+                  color: blue.withValues(alpha: 0.3),
                   border: Border.all(
-                    color: isDarkMode ? blue : Colors.black,
+                    color: Colors.black,
                     width: 2,
                   ),
                 ),
-                child: Text(
+                child: const Text(
                   'Curated geometric patterns, halftone gradients, and retro-futuristic visuals.',
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
-                    color: isDarkMode ? Colors.white : Colors.black,
+                    color: Colors.black,
                   ),
                 ),
               ),
@@ -1362,21 +1314,15 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Builds the Settings page containing theme mode, haptics, cache management,
+  /// Builds the Settings page containing haptics, cache management,
   /// favorites reset, and about dialog triggers.
   Widget _buildSettingsPage() {
     final appState = AppState.of(context);
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
-
-    final cardColor =
-        isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white;
-    final cardBorderColor = isDarkMode ? colorScheme.outline : Colors.black;
-    final titleColor = isDarkMode ? Colors.white : Colors.black;
-    final subtitleColor =
-        isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87;
-    final iconColor = isDarkMode ? Colors.white : Colors.black;
+    const cardColor = Colors.white;
+    const cardBorderColor = Colors.black;
+    const titleColor = Colors.black;
+    const subtitleColor = Colors.black87;
+    const iconColor = Colors.black;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 120),
@@ -1384,103 +1330,12 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16,
         children: [
-          Text(
+          const Text(
             'SETTINGS',
             style: TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.w900,
-              color: isDarkMode ? Colors.white : Colors.black,
-            ),
-          ),
-          // Theme mode selector (System / Light / Dark)
-          Container(
-            decoration: BoxDecoration(
-              color: cardColor,
-              border: Border.all(color: cardBorderColor, width: 4),
-              boxShadow: [
-                BoxShadow(
-                  color: isDarkMode ? Colors.black87 : Colors.black,
-                  offset: const Offset(4, 4),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      'Theme',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: titleColor,
-                      ),
-                    ),
-                    Text(
-                      switch (appState.themeMode) {
-                        ThemeMode.system => 'Following system theme',
-                        ThemeMode.light => 'Light theme enabled',
-                        ThemeMode.dark => 'Dark theme enabled (Dynamic)',
-                      },
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12,
-                        color: subtitleColor,
-                      ),
-                    ),
-                  ],
-                ),
-                Row(
-                  spacing: 10,
-                  children: [
-                    for (final option in const [
-                      (mode: ThemeMode.system, label: 'SYSTEM'),
-                      (mode: ThemeMode.light, label: 'LIGHT'),
-                      (mode: ThemeMode.dark, label: 'DARK'),
-                    ])
-                      Expanded(
-                        child: SizedBox(
-                          height: 42,
-                          child: BrutalButton(
-                            color: appState.themeMode == option.mode
-                                ? (isDarkMode ? colorScheme.primary : yellow)
-                                : (isDarkMode
-                                    ? colorScheme.surfaceContainerHighest
-                                    : Colors.white),
-                            borderColor: cardBorderColor,
-                            borderWidth: 3,
-                            shadowOffset: 3,
-                            isActive: appState.themeMode == option.mode,
-                            hapticType: BrutalHapticType.selection,
-                            onTap: () {
-                              AppState.of(context, listen: false)
-                                  .setThemeMode(option.mode);
-                            },
-                            child: Center(
-                              child: Text(
-                                option.label,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 12,
-                                  color: appState.themeMode == option.mode
-                                      ? (isDarkMode
-                                          ? colorScheme.onPrimary
-                                          : Colors.black)
-                                      : titleColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+              color: Colors.black,
             ),
           ),
           // Haptic Feedback toggle row
@@ -1520,16 +1375,9 @@ class _HomePageState extends State<HomePage> {
                 ),
                 trailing: Switch(
                   value: appState.hapticsEnabled,
-                  thumbColor: WidgetStateProperty.resolveWith((states) {
-                    if (!isDarkMode) return Colors.black;
-                    return states.contains(WidgetState.selected)
-                        ? colorScheme.onPrimary
-                        : colorScheme.onSurfaceVariant;
-                  }),
-                  activeTrackColor: isDarkMode ? colorScheme.primary : green,
-                  inactiveTrackColor: isDarkMode
-                      ? colorScheme.surfaceContainerHighest
-                      : Colors.grey[300],
+                  thumbColor: WidgetStateProperty.all(Colors.black),
+                  activeTrackColor: green,
+                  inactiveTrackColor: Colors.grey[300],
                   onChanged: (val) {
                     AppState.of(context, listen: false).setHapticsEnabled(val);
                     if (val) {
@@ -1604,29 +1452,29 @@ class _HomePageState extends State<HomePage> {
                     color: subtitleColor,
                   ),
                 ),
-                trailing: Icon(
+                trailing: const Icon(
                   Icons.delete_outline,
-                  color: isDarkMode ? red : Colors.black,
+                  color: Colors.black,
                 ),
               ),
             ),
           ),
           // About application action row
           BrutalButton(
-            color: isDarkMode ? const Color(0xFF26201A) : orange,
-            borderColor: isDarkMode ? orange : Colors.black,
+            color: orange,
+            borderColor: Colors.black,
             shadowOffset: 4,
             hapticType: BrutalHapticType.light,
             onTap: _showAboutDialog,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                contentPadding: EdgeInsets.symmetric(horizontal: 16),
                 title: Text(
                   'About Brutal Wallz',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: isDarkMode ? orange : Colors.black,
+                    color: Colors.black,
                   ),
                 ),
                 subtitle: Text(
@@ -1634,14 +1482,12 @@ class _HomePageState extends State<HomePage> {
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
-                    color: isDarkMode
-                        ? const Color(0xFFFDBA74).withValues(alpha: 0.85)
-                        : Colors.black87,
+                    color: Colors.black87,
                   ),
                 ),
                 trailing: Icon(
                   Icons.info_outline,
-                  color: isDarkMode ? orange : Colors.black,
+                  color: Colors.black,
                 ),
               ),
             ),
@@ -1653,9 +1499,6 @@ class _HomePageState extends State<HomePage> {
 
   /// Displays confirmation dialog to empty all wallpapers from the user's favorites list.
   void _showClearFavoritesDialog() {
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -1663,9 +1506,9 @@ class _HomePageState extends State<HomePage> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
+            color: Colors.white,
             border: Border.all(
-              color: isDarkMode ? colorScheme.outline : Colors.black,
+              color: Colors.black,
               width: 4,
             ),
             boxShadow: const [
@@ -1677,21 +1520,20 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 16,
             children: [
-              Text(
+              const Text(
                 'CLEAR ALL FAVORITES?',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
-                  color: isDarkMode ? Colors.white : Colors.black,
+                  color: Colors.black,
                 ),
               ),
-              Text(
+              const Text(
                 'Are you sure you want to delete all saved wallpapers from your favorites? This action cannot be undone.',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  color:
-                      isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87,
+                  color: Colors.black87,
                 ),
               ),
               Row(
@@ -1701,17 +1543,14 @@ class _HomePageState extends State<HomePage> {
                     child: SizedBox(
                       height: 48,
                       child: BrutalButton(
-                        color: isDarkMode
-                            ? colorScheme.surfaceContainerHighest
-                            : Colors.white,
-                        borderColor:
-                            isDarkMode ? colorScheme.outline : Colors.black,
+                        color: Colors.white,
+                        borderColor: Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,
                         onTap: () => Navigator.of(ctx).pop(),
-                        child: Center(
+                        child: const Center(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: EdgeInsets.symmetric(horizontal: 8),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
@@ -1719,8 +1558,7 @@ class _HomePageState extends State<HomePage> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color:
-                                      isDarkMode ? Colors.white : Colors.black,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),
@@ -1778,9 +1616,6 @@ class _HomePageState extends State<HomePage> {
 
   /// Displays storage management dialog with option to clear cached data.
   void _showStorageDialog() {
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -1788,9 +1623,9 @@ class _HomePageState extends State<HomePage> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDarkMode ? colorScheme.surfaceContainerHigh : Colors.white,
+            color: Colors.white,
             border: Border.all(
-              color: isDarkMode ? colorScheme.outline : Colors.black,
+              color: Colors.black,
               width: 4,
             ),
             boxShadow: const [
@@ -1802,21 +1637,20 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 16,
             children: [
-              Text(
+              const Text(
                 'STORAGE DETAILS',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
-                  color: isDarkMode ? Colors.white : Colors.black,
+                  color: Colors.black,
                 ),
               ),
               Text(
                 'Current cached wallpapers and assets: ${cacheSizeMb.toStringAsFixed(1)} MB',
-                style: TextStyle(
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  color:
-                      isDarkMode ? colorScheme.onSurfaceVariant : Colors.black87,
+                  color: Colors.black87,
                 ),
               ),
               Row(
@@ -1826,17 +1660,14 @@ class _HomePageState extends State<HomePage> {
                     child: SizedBox(
                       height: 48,
                       child: BrutalButton(
-                        color: isDarkMode
-                            ? colorScheme.surfaceContainerHighest
-                            : Colors.white,
-                        borderColor:
-                            isDarkMode ? colorScheme.outline : Colors.black,
+                        color: Colors.white,
+                        borderColor: Colors.black,
                         shadowOffset: 4,
                         hapticType: BrutalHapticType.light,
                         onTap: () => Navigator.of(ctx).pop(),
-                        child: Center(
+                        child: const Center(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: EdgeInsets.symmetric(horizontal: 8),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
@@ -1844,8 +1675,7 @@ class _HomePageState extends State<HomePage> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color:
-                                      isDarkMode ? Colors.white : Colors.black,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),
@@ -1904,7 +1734,6 @@ class _HomePageState extends State<HomePage> {
   /// Builds the persistent neo-brutalist floating bottom navigation dock
   /// for both phone and tablet viewports.
   Widget _buildBottomNav({required bool isTablet}) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final dockWidth =
         (MediaQuery.sizeOf(context).width - 48).clamp(0.0, 280.0);
 
@@ -1914,15 +1743,13 @@ class _HomePageState extends State<HomePage> {
       decoration: BoxDecoration(
         color: Colors.black,
         border: Border.all(
-          color: isDarkMode
-              ? Theme.of(context).colorScheme.outline
-              : Colors.black,
+          color: Colors.black,
           width: 4,
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: isDarkMode ? Colors.black87 : Colors.black,
-            offset: const Offset(6, 6),
+            color: Colors.black,
+            offset: Offset(6, 6),
           ),
         ],
       ),
