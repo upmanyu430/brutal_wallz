@@ -30,12 +30,7 @@ class AppState extends ChangeNotifier {
   bool get hapticsEnabled => _hapticsEnabled;
 
   void _loadHapticsPreference() {
-    try {
-      _hapticsEnabled = sharedPrefs.getBool(_hapticsPrefsKey) ?? true;
-    } catch (_) {
-      // sharedPrefs may be uninitialized in isolated unit tests.
-      _hapticsEnabled = true;
-    }
+    _hapticsEnabled = sharedPrefs?.getBool(_hapticsPrefsKey) ?? true;
     HapticService.instance.enabled = _hapticsEnabled;
   }
 
@@ -44,11 +39,7 @@ class AppState extends ChangeNotifier {
     if (_hapticsEnabled == value) return;
     _hapticsEnabled = value;
     HapticService.instance.enabled = value;
-    try {
-      sharedPrefs.setBool(_hapticsPrefsKey, value);
-    } catch (_) {
-      // Ignore persistence errors when sharedPrefs is uninitialized in tests.
-    }
+    sharedPrefs?.setBool(_hapticsPrefsKey, value);
     notifyListeners();
   }
 

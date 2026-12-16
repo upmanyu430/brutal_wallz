@@ -6,7 +6,7 @@ import 'package:brutal_wallz/globals/router.dart';
 import 'package:brutal_wallz/globals/themes.dart';
 
 /// Global instance of [SharedPreferences] used for persistent key-value storage.
-late final SharedPreferences sharedPrefs;
+SharedPreferences? sharedPrefs;
 
 /// Application entry point.
 /// Initializes bindings, asynchronously prepares persistent storage preferences,

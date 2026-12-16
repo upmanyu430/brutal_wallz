@@ -1,6 +1,7 @@
 package com.example.brutal_wallz
 
 import android.app.WallpaperManager
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -12,6 +13,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
@@ -52,6 +54,8 @@ class MainActivity : FlutterActivity() {
             result.success(false)
             return
         }
+        val appContext = applicationContext
+        val screenDimensions = getScreenDimensions()
         thread {
             try {
                 val cleanPath = if (filePath.startsWith("file://")) filePath.substring(7) else filePath
@@ -65,7 +69,7 @@ class MainActivity : FlutterActivity() {
                     mainHandler.post { result.success(false) }
                     return@thread
                 }
-                applyBitmap(bitmap, flag, result)
+                applyBitmap(appContext, bitmap, flag, screenDimensions, result)
             } catch (e: Exception) {
                 Log.e("BrutalWallz", "Failed to apply wallpaper from file", e)
                 mainHandler.post { result.success(false) }
@@ -78,30 +82,44 @@ class MainActivity : FlutterActivity() {
             result.success(false)
             return
         }
+        val appContext = applicationContext
+        val screenDimensions = getScreenDimensions()
         thread {
+            var connection: HttpURLConnection? = null
             try {
-                val connection = URL(url).openConnection()
-                connection.connectTimeout = 10000
-                connection.readTimeout = 10000
-                val inputStream = connection.getInputStream()
-                val bitmap = BitmapFactory.decodeStream(inputStream)
-                inputStream.close()
+                connection = (URL(url).openConnection() as? HttpURLConnection)?.apply {
+                    connectTimeout = 10000
+                    readTimeout = 10000
+                }
+                if (connection == null) {
+                    mainHandler.post { result.success(false) }
+                    return@thread
+                }
+                val bitmap = connection.inputStream.use { BitmapFactory.decodeStream(it) }
                 if (bitmap == null) {
                     mainHandler.post { result.success(false) }
                     return@thread
                 }
-                applyBitmap(bitmap, flag, result)
+                applyBitmap(appContext, bitmap, flag, screenDimensions, result)
             } catch (e: Exception) {
                 Log.e("BrutalWallz", "Failed to apply wallpaper from URL", e)
                 mainHandler.post { result.success(false) }
+            } finally {
+                connection?.disconnect()
             }
         }
     }
 
-    private fun applyBitmap(source: Bitmap, flag: Int, result: MethodChannel.Result) {
-        val (screenWidth, screenHeight) = getScreenDimensions()
+    private fun applyBitmap(
+        appContext: Context,
+        source: Bitmap,
+        flag: Int,
+        screenDimensions: Pair<Int, Int>,
+        result: MethodChannel.Result
+    ) {
+        val (screenWidth, screenHeight) = screenDimensions
         val fittedBitmap = fitBitmapToScreen(source, screenWidth, screenHeight)
-        val wm = WallpaperManager.getInstance(applicationContext)
+        val wm = WallpaperManager.getInstance(appContext)
         if (screenWidth > 0 && screenHeight > 0) {
             try {
                 wm.suggestDesiredDimensions(screenWidth, screenHeight)
@@ -109,12 +127,18 @@ class MainActivity : FlutterActivity() {
                 Log.w("BrutalWallz", "suggestDesiredDimensions denied", e)
             }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            wm.setBitmap(fittedBitmap, null, true, flag)
-        } else {
-            wm.setBitmap(fittedBitmap)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                wm.setBitmap(fittedBitmap, null, true, flag)
+            } else {
+                wm.setBitmap(fittedBitmap)
+            }
+            mainHandler.post { result.success(true) }
+        } finally {
+            if (!fittedBitmap.isRecycled) {
+                fittedBitmap.recycle()
+            }
         }
-        mainHandler.post { result.success(true) }
     }
 
     private fun getScreenDimensions(): Pair<Int, Int> {

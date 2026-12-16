@@ -138,7 +138,7 @@ class _HomePageState extends State<HomePage> {
     _searchController = TextEditingController();
     _scrollController.addListener(_onScroll);
     try {
-      final favString = sharedPrefs.getString('favorites');
+      final favString = sharedPrefs?.getString('favorites');
       if (favString != null) {
         final List<dynamic> jsonList = jsonDecode(favString);
         favorites =
@@ -183,8 +183,7 @@ class _HomePageState extends State<HomePage> {
       final cacheDir = Directory('${tempDir.path}/libCachedImageData');
       int totalSize = 0;
       if (await cacheDir.exists()) {
-        final files = cacheDir.listSync(recursive: true);
-        for (final file in files) {
+        await for (final file in cacheDir.list(recursive: true)) {
           if (file is File) {
             try {
               totalSize += await file.length();
@@ -904,7 +903,7 @@ class _HomePageState extends State<HomePage> {
         favorites.add(wall);
       }
     });
-    sharedPrefs.setString(
+    sharedPrefs?.setString(
         'favorites', jsonEncode(favorites.map((e) => e.toJson()).toList()));
   }
 
@@ -1032,6 +1031,23 @@ class _HomePageState extends State<HomePage> {
   /// Resolves [imagePath] into a local filesystem path accessible by native platform services.
   /// Downloads remote URLs to local cache, copies Flutter assets to a temporary cache file,
   /// and returns verified local disk file paths.
+  Future<String> _writeAssetToTempFile(String assetPath) async {
+    final byteData = await rootBundle.load(assetPath);
+    final tempDir = await getTemporaryDirectory();
+    final fileName = assetPath.split('/').last;
+    final tempFile = File('${tempDir.path}/$fileName');
+    final bytes = byteData.buffer.asUint8List(
+      byteData.offsetInBytes,
+      byteData.lengthInBytes,
+    );
+    if (Platform.environment.containsKey('FLUTTER_TEST')) {
+      tempFile.writeAsBytesSync(bytes, flush: true);
+    } else {
+      await tempFile.writeAsBytes(bytes, flush: true);
+    }
+    return tempFile.path;
+  }
+
   Future<String?> _resolveWallpaperFile(String imagePath) async {
     try {
       if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
@@ -1040,18 +1056,7 @@ class _HomePageState extends State<HomePage> {
       }
 
       if (imagePath.startsWith('assets/')) {
-        final byteData = await rootBundle.load(imagePath);
-        final tempDir = await getTemporaryDirectory();
-        final fileName = imagePath.split('/').last;
-        final tempFile = File('${tempDir.path}/$fileName');
-        tempFile.writeAsBytesSync(
-          byteData.buffer.asUint8List(
-            byteData.offsetInBytes,
-            byteData.lengthInBytes,
-          ),
-          flush: true,
-        );
-        return tempFile.path;
+        return await _writeAssetToTempFile(imagePath);
       }
 
       // Check if it's already a local file path
@@ -1065,18 +1070,7 @@ class _HomePageState extends State<HomePage> {
 
       // Fallback: If path does not start with assets/ but is an asset reference
       try {
-        final byteData = await rootBundle.load(imagePath);
-        final tempDir = await getTemporaryDirectory();
-        final fileName = imagePath.split('/').last;
-        final tempFile = File('${tempDir.path}/$fileName');
-        tempFile.writeAsBytesSync(
-          byteData.buffer.asUint8List(
-            byteData.offsetInBytes,
-            byteData.lengthInBytes,
-          ),
-          flush: true,
-        );
-        return tempFile.path;
+        return await _writeAssetToTempFile(imagePath);
       } catch (_) {
         // Not an asset
       }
@@ -1318,11 +1312,6 @@ class _HomePageState extends State<HomePage> {
   /// favorites reset, and about dialog triggers.
   Widget _buildSettingsPage() {
     final appState = AppState.of(context);
-    const cardColor = Colors.white;
-    const cardBorderColor = Colors.black;
-    const titleColor = Colors.black;
-    const subtitleColor = Colors.black87;
-    const iconColor = Colors.black;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 120),
@@ -1340,8 +1329,8 @@ class _HomePageState extends State<HomePage> {
           ),
           // Haptic Feedback toggle row
           BrutalButton(
-            color: cardColor,
-            borderColor: cardBorderColor,
+            color: Colors.white,
+            borderColor: Colors.black,
             shadowOffset: 4,
             hapticType: BrutalHapticType.none,
             onTap: () {
@@ -1356,21 +1345,21 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                title: Text(
+                title: const Text(
                   'Haptic Feedback',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: titleColor,
+                    color: Colors.black,
                   ),
                 ),
                 subtitle: Text(
                   appState.hapticsEnabled
                       ? 'Tactile feedback enabled'
                       : 'Tactile feedback muted',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
-                    color: subtitleColor,
+                    color: Colors.black87,
                   ),
                 ),
                 trailing: Switch(
@@ -1390,8 +1379,8 @@ class _HomePageState extends State<HomePage> {
           ),
           // Storage and cache details action row
           BrutalButton(
-            color: cardColor,
-            borderColor: cardBorderColor,
+            color: Colors.white,
+            borderColor: Colors.black,
             shadowOffset: 4,
             hapticType: BrutalHapticType.light,
             onTap: _showStorageDialog,
@@ -1399,29 +1388,29 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                title: Text(
+                title: const Text(
                   'Storage & Cache',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: titleColor,
+                    color: Colors.black,
                   ),
                 ),
                 subtitle: Text(
                   'Cache: ${cacheSizeMb.toStringAsFixed(1)} MB',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
-                    color: subtitleColor,
+                    color: Colors.black87,
                   ),
                 ),
-                trailing: Icon(Icons.storage, color: iconColor),
+                trailing: const Icon(Icons.storage, color: Colors.black),
               ),
             ),
           ),
           // Clear favorites action row
           BrutalButton(
-            color: cardColor,
-            borderColor: cardBorderColor,
+            color: Colors.white,
+            borderColor: Colors.black,
             shadowOffset: 4,
             hapticType: BrutalHapticType.none,
             onTap: () {
@@ -1433,15 +1422,15 @@ class _HomePageState extends State<HomePage> {
               HapticService.instance.trigger(BrutalHapticType.light);
               _showClearFavoritesDialog();
             },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                contentPadding: EdgeInsets.symmetric(horizontal: 16),
                 title: Text(
                   'Clear Favorites',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: titleColor,
+                    color: Colors.black,
                   ),
                 ),
                 subtitle: Text(
@@ -1449,10 +1438,10 @@ class _HomePageState extends State<HomePage> {
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
-                    color: subtitleColor,
+                    color: Colors.black87,
                   ),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.delete_outline,
                   color: Colors.black,
                 ),
@@ -1579,7 +1568,7 @@ class _HomePageState extends State<HomePage> {
                           setState(() {
                             favorites.clear();
                           });
-                          sharedPrefs.remove('favorites');
+                          sharedPrefs?.remove('favorites');
                           HapticService.instance.trigger(
                             BrutalHapticType.success,
                             bypassCooldown: true,
