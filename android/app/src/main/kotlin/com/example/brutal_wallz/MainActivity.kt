@@ -4,6 +4,8 @@ import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
@@ -16,6 +18,11 @@ import kotlin.math.roundToInt
 
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "async_wallpaper"
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    override fun getCachedEngineId(): String = BrutalWallzApplication.CACHED_ENGINE_ID
+
+    override fun shouldDestroyEngineWithHost(): Boolean = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -50,18 +57,18 @@ class MainActivity : FlutterActivity() {
                 val cleanPath = if (filePath.startsWith("file://")) filePath.substring(7) else filePath
                 val file = File(cleanPath)
                 if (!file.exists()) {
-                    runOnUiThread { result.success(false) }
+                    mainHandler.post { result.success(false) }
                     return@thread
                 }
                 val bitmap = BitmapFactory.decodeFile(file.absolutePath)
                 if (bitmap == null) {
-                    runOnUiThread { result.success(false) }
+                    mainHandler.post { result.success(false) }
                     return@thread
                 }
                 applyBitmap(bitmap, flag, result)
             } catch (e: Exception) {
                 Log.e("BrutalWallz", "Failed to apply wallpaper from file", e)
-                runOnUiThread { result.success(false) }
+                mainHandler.post { result.success(false) }
             }
         }
     }
@@ -80,13 +87,13 @@ class MainActivity : FlutterActivity() {
                 val bitmap = BitmapFactory.decodeStream(inputStream)
                 inputStream.close()
                 if (bitmap == null) {
-                    runOnUiThread { result.success(false) }
+                    mainHandler.post { result.success(false) }
                     return@thread
                 }
                 applyBitmap(bitmap, flag, result)
             } catch (e: Exception) {
                 Log.e("BrutalWallz", "Failed to apply wallpaper from URL", e)
-                runOnUiThread { result.success(false) }
+                mainHandler.post { result.success(false) }
             }
         }
     }
@@ -107,7 +114,7 @@ class MainActivity : FlutterActivity() {
         } else {
             wm.setBitmap(fittedBitmap)
         }
-        runOnUiThread { result.success(true) }
+        mainHandler.post { result.success(true) }
     }
 
     private fun getScreenDimensions(): Pair<Int, Int> {
