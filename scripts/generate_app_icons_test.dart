@@ -51,28 +51,28 @@ void main() {
       outputPath: 'assets/icon/splash_icon.png',
       sizePx: 512,
       showBackground: false,
-      cardInsetRatio: 0.18,
+      cardInsetRatio: 0.30,
     );
 
     await _renderToPng(
       outputPath: 'android/app/src/main/res/drawable-xxxhdpi/splash_icon.png',
       sizePx: 512,
       showBackground: false,
-      cardInsetRatio: 0.18,
+      cardInsetRatio: 0.30,
     );
 
     await _renderToPng(
       outputPath: 'android/app/src/main/res/drawable-xxhdpi/splash_icon.png',
       sizePx: 384,
       showBackground: false,
-      cardInsetRatio: 0.18,
+      cardInsetRatio: 0.30,
     );
 
     await _renderToPng(
       outputPath: 'android/app/src/main/res/drawable-xhdpi/splash_icon.png',
       sizePx: 256,
       showBackground: false,
-      cardInsetRatio: 0.18,
+      cardInsetRatio: 0.30,
     );
   });
 }
