@@ -12,6 +12,7 @@ import 'package:brutal_wallz/components/brutal_refresh_indicator.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gal/gal.dart';
 import 'package:brutal_wallz/services/haptic_service.dart';
+import 'package:brutal_wallz/services/update_service.dart';
 import 'dart:convert';
 import 'package:brutal_wallz/main.dart';
 
@@ -84,6 +85,16 @@ class _HomePageState extends State<HomePage> {
   /// Timer controlling the auto-dismissal of the animated toast notification banner.
   Timer? _toastTimer;
 
+  /// Service responsible for checking GitHub Releases and installing APK updates.
+  final UpdateService _updateService = UpdateService();
+
+  /// Installed app version loaded from native Android package info.
+  AppVersion _installedVersion =
+      const AppVersion(versionName: '1.0.0', buildNumber: 1);
+
+  /// True while querying GitHub Releases for a newer version.
+  bool _isCheckingUpdate = false;
+
   /// Scroll controller to detect scroll position near bottom for pagination.
   late final ScrollController _scrollController;
 
@@ -152,6 +163,16 @@ class _HomePageState extends State<HomePage> {
       AppState.of(context, listen: false).fetchWallpapers();
     });
     _calculateCacheSize();
+    _loadInstalledVersion();
+  }
+
+  /// Loads the currently installed Android app version for Settings and About UI.
+  Future<void> _loadInstalledVersion() async {
+    final version = await _updateService.getInstalledVersion();
+    if (!mounted) return;
+    setState(() {
+      _installedVersion = version;
+    });
   }
 
   /// Listener on [_scrollController] that triggers loading more wallpapers
@@ -1243,9 +1264,9 @@ class _HomePageState extends State<HomePage> {
                       color: yellow,
                       border: Border.all(color: Colors.black, width: 2),
                     ),
-                    child: const Text(
-                      'v1.0.0',
-                      style: TextStyle(
+                    child: Text(
+                      _installedVersion.displayString,
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                         color: Colors.black,
@@ -1448,6 +1469,50 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+          // Check for GitHub Release updates action row
+          BrutalButton(
+            color: Colors.white,
+            borderColor: Colors.black,
+            shadowOffset: 4,
+            hapticType: BrutalHapticType.light,
+            onTap: _handleCheckForUpdates,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: const Text(
+                  'Check for Updates',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                subtitle: Text(
+                  _isCheckingUpdate
+                      ? 'Checking GitHub Releases...'
+                      : 'Current: ${_installedVersion.displayString}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                    color: Colors.black87,
+                  ),
+                ),
+                trailing: _isCheckingUpdate
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.black,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.system_update_outlined,
+                        color: Colors.black,
+                      ),
+              ),
+            ),
+          ),
           // About application action row
           BrutalButton(
             color: orange,
@@ -1482,6 +1547,376 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Checks GitHub Releases for a newer APK and opens the update dialog if found.
+  Future<void> _handleCheckForUpdates() async {
+    if (_isCheckingUpdate) return;
+    setState(() {
+      _isCheckingUpdate = true;
+    });
+
+    final result = await _updateService.checkForUpdate();
+    if (!mounted) return;
+
+    setState(() {
+      _isCheckingUpdate = false;
+      if (result.currentVersion != null) {
+        _installedVersion = result.currentVersion!;
+      }
+    });
+
+    switch (result.status) {
+      case UpdateCheckStatus.available:
+        HapticService.instance.trigger(BrutalHapticType.success);
+        _showUpdateAvailableDialog(result.update!, _installedVersion);
+        break;
+      case UpdateCheckStatus.upToDate:
+        HapticService.instance.trigger(BrutalHapticType.selection);
+        showToast("YOU'RE UP TO DATE (${_installedVersion.displayString})");
+        break;
+      case UpdateCheckStatus.error:
+        HapticService.instance.trigger(BrutalHapticType.warning);
+        showToast(result.errorMessage ?? 'UPDATE CHECK FAILED');
+        break;
+    }
+  }
+
+  /// Displays a Neo-Brutalist dialog to download, permit, and install an APK update.
+  void _showUpdateAvailableDialog(
+    UpdateInfo update,
+    AppVersion currentVersion,
+  ) {
+    bool isDownloading = false;
+    bool needsInstallPermission = false;
+    double progress = 0.0;
+    int receivedBytes = 0;
+    int totalBytes = update.fileSizeBytes;
+    String? downloadedPath;
+    String? errorText;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          Future<void> tryInstall(String apkPath) async {
+            if (!Platform.isAndroid) {
+              setDialogState(() {
+                errorText = 'In-app APK installation is supported on Android only.';
+              });
+              return;
+            }
+            final allowed = await _updateService.canInstallPackages();
+            if (!allowed) {
+              setDialogState(() {
+                needsInstallPermission = true;
+                errorText = null;
+              });
+              return;
+            }
+            try {
+              final started = await _updateService.installApk(apkPath);
+              if (started && dialogContext.mounted) {
+                Navigator.pop(dialogContext);
+              } else if (!started) {
+                setDialogState(() {
+                  errorText = 'Could not open the Android package installer.';
+                });
+              }
+            } catch (e) {
+              setDialogState(() {
+                errorText = 'Install failed: $e';
+              });
+            }
+          }
+
+          Future<void> startDownload() async {
+            setDialogState(() {
+              isDownloading = true;
+              needsInstallPermission = false;
+              errorText = null;
+              progress = 0.0;
+              receivedBytes = 0;
+              totalBytes = update.fileSizeBytes;
+            });
+
+            try {
+              final file = await _updateService.downloadApk(
+                update.downloadUrl,
+                expectedBytes: update.fileSizeBytes,
+                onProgress: (received, total) {
+                  if (!dialogContext.mounted) return;
+                  setDialogState(() {
+                    receivedBytes = received;
+                    if (total > 0) {
+                      totalBytes = total;
+                      progress = (received / total).clamp(0.0, 1.0);
+                    }
+                  });
+                },
+              );
+              if (!dialogContext.mounted) return;
+              setDialogState(() {
+                isDownloading = false;
+                downloadedPath = file.path;
+                progress = 1.0;
+              });
+              await tryInstall(file.path);
+            } catch (e) {
+              if (!dialogContext.mounted) return;
+              setDialogState(() {
+                isDownloading = false;
+                errorText = 'Download failed: $e';
+              });
+            }
+          }
+
+          final receivedMb = (receivedBytes / (1024 * 1024)).toStringAsFixed(1);
+          final totalMb = (totalBytes / (1024 * 1024)).toStringAsFixed(1);
+
+          return PopScope(
+            canPop: !isDownloading,
+            child: Dialog(
+              backgroundColor: Colors.transparent,
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.black, width: 4),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black, offset: Offset(6, 6)),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 14,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'UPDATE READY',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.black,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: green,
+                            border: Border.all(color: Colors.black, width: 2),
+                          ),
+                          child: Text(
+                            update.version.displayString,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      'Current: ${currentVersion.displayString}'
+                      '${update.fileSizeBytes > 0 ? '  •  ${update.fileSizeMb.toStringAsFixed(1)} MB' : ''}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    if (update.releaseNotes.isNotEmpty && !isDownloading)
+                      Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(maxHeight: 160),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: bg,
+                          border: Border.all(color: Colors.black, width: 2),
+                        ),
+                        child: SingleChildScrollView(
+                          child: Text(
+                            update.releaseNotes,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (isDownloading) ...[
+                      Container(
+                        height: 18,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: bg,
+                          border: Border.all(color: Colors.black, width: 2.5),
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            widthFactor: totalBytes > 0 ? progress : null,
+                            child: Container(color: yellow),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        totalBytes > 0
+                            ? 'Downloading... ${(progress * 100).round()}% ($receivedMb / $totalMb MB)'
+                            : 'Downloading... $receivedMb MB',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                    if (needsInstallPermission)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: yellow.withValues(alpha: 0.45),
+                          border: Border.all(color: Colors.black, width: 2),
+                        ),
+                        child: const Text(
+                          'Allow "Install unknown apps" for Brutal Wallz in Settings, then return and tap INSTALL NOW.',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                    if (errorText != null)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: red.withValues(alpha: 0.25),
+                          border: Border.all(color: Colors.black, width: 2),
+                        ),
+                        child: Text(
+                          errorText!,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      spacing: 12,
+                      children: [
+                        if (!isDownloading)
+                          BrutalButton(
+                            color: Colors.white,
+                            borderColor: Colors.black,
+                            shadowOffset: 3,
+                            hapticType: BrutalHapticType.light,
+                            onTap: () => Navigator.pop(dialogContext),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              child: Text(
+                                'LATER',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (needsInstallPermission && downloadedPath != null)
+                          BrutalButton(
+                            color: yellow,
+                            borderColor: Colors.black,
+                            shadowOffset: 3,
+                            hapticType: BrutalHapticType.light,
+                            onTap: () async {
+                              await _updateService.openInstallPermissionSettings();
+                              setDialogState(() {
+                                needsInstallPermission = false;
+                              });
+                            },
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              child: Text(
+                                'OPEN SETTINGS',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (!isDownloading && downloadedPath != null)
+                          BrutalButton(
+                            color: green,
+                            borderColor: Colors.black,
+                            shadowOffset: 3,
+                            hapticType: BrutalHapticType.medium,
+                            onTap: () => tryInstall(downloadedPath!),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              child: Text(
+                                'INSTALL NOW',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (!isDownloading)
+                          BrutalButton(
+                            color: green,
+                            borderColor: Colors.black,
+                            shadowOffset: 3,
+                            hapticType: BrutalHapticType.medium,
+                            onTap: startDownload,
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              child: Text(
+                                'UPDATE NOW',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
