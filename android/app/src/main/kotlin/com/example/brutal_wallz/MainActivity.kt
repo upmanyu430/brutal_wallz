@@ -26,6 +26,7 @@ import kotlin.math.roundToInt
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "async_wallpaper"
     private val UPDATER_CHANNEL = "app_updater"
+    private val LIFECYCLE_CHANNEL = "app_lifecycle"
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun getCachedEngineId(): String = BrutalWallzApplication.CACHED_ENGINE_ID
@@ -135,6 +136,16 @@ class MainActivity : FlutterActivity() {
                         Log.e("BrutalWallz", "Failed to launch APK installer", e)
                         result.error("INSTALL_ERROR", e.message, null)
                     }
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LIFECYCLE_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "moveToBackground" -> {
+                    moveTaskToBack(true)
+                    result.success(true)
                 }
                 else -> result.notImplemented()
             }

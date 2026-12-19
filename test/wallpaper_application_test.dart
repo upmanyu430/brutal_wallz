@@ -279,8 +279,26 @@ void main() {
     });
 
     testWidgets(
-        'System back gesture on Settings tab returns to Gallery tab and subsequent back exits app',
+        'System back gesture on Settings tab returns to Gallery tab and subsequent back moves app to background',
         (WidgetTester tester) async {
+      bool movedToBackground = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        const MethodChannel('app_lifecycle'),
+        (MethodCall methodCall) async {
+          if (methodCall.method == 'moveToBackground') {
+            movedToBackground = true;
+            return true;
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+                const MethodChannel('app_lifecycle'), null);
+      });
+
       await setupHomePageTest(tester);
 
       // Tap Settings tab (index 2)
@@ -295,9 +313,11 @@ void main() {
       expect(find.text('SEARCH AESTHETICS'), findsOneWidget);
       expect(find.text('SETTINGS'), findsNothing);
 
-      // Second back press on Gallery with no modal: canPop is true (exits app)
+      // Second back press on Gallery with no modal: moves app to background
       final didPop2 = await tester.binding.handlePopRoute();
-      expect(didPop2, isFalse);
+      expect(didPop2, isTrue);
+      await tester.pumpAndSettle();
+      expect(movedToBackground, isTrue);
     });
 
     testWidgets(
@@ -558,9 +578,29 @@ void main() {
       expect(find.text('SEARCH AESTHETICS'), findsOneWidget);
       expect(find.text('FAVORITES'), findsNothing);
 
-      // Second system back press on Gallery: exits app (canPop = true)
+      // Second system back press on Gallery: moves app to background
+      bool movedToBackground = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        const MethodChannel('app_lifecycle'),
+        (MethodCall methodCall) async {
+          if (methodCall.method == 'moveToBackground') {
+            movedToBackground = true;
+            return true;
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+                const MethodChannel('app_lifecycle'), null);
+      });
+
       final didPop2 = await tester.binding.handlePopRoute();
-      expect(didPop2, isFalse);
+      expect(didPop2, isTrue);
+      await tester.pumpAndSettle();
+      expect(movedToBackground, isTrue);
 
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();

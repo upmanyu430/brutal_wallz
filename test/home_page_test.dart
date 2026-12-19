@@ -605,6 +605,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(currentColumns(), 6);
   });
+
+  testWidgets('HomePage root back press moves app to background',
+      (WidgetTester tester) async {
+    bool movedToBackground = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('app_lifecycle'),
+      (MethodCall methodCall) async {
+        if (methodCall.method == 'moveToBackground') {
+          movedToBackground = true;
+          return true;
+        }
+        return null;
+      },
+    );
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('app_lifecycle'), null);
+    });
+
+    await setupHomePageTest(tester);
+
+    final popScope = tester.widget<PopScope<dynamic>>(
+      find.byType(PopScope<dynamic>).first,
+    );
+    expect(popScope.canPop, isFalse);
+
+    popScope.onPopInvokedWithResult?.call(false, null);
+    await tester.pumpAndSettle();
+
+    expect(movedToBackground, isTrue);
+  });
 }
 
 class _TestAppState extends AppState {

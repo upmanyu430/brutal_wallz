@@ -241,13 +241,9 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isTablet = size.shortestSide >= 600;
-    final bool canPop = !isModalOpen &&
-        selectedWallpaper == null &&
-        _currentIndex == 0 &&
-        !_isApplyingWallpaper;
     return PopScope(
-      canPop: canPop,
-      onPopInvokedWithResult: (bool didPop, dynamic result) {
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, dynamic result) async {
         if (didPop) return;
         if (isPreviewMode) {
           setState(() => isPreviewMode = false);
@@ -262,6 +258,13 @@ class _HomePageState extends State<HomePage> {
           return;
         } else if (_currentIndex != 0) {
           setState(() => _currentIndex = 0);
+        } else {
+          try {
+            await const MethodChannel('app_lifecycle')
+                .invokeMethod<bool>('moveToBackground');
+          } catch (_) {
+            // Safe no-op in widget tests or unsupported platforms.
+          }
         }
       },
       child: Scaffold(
