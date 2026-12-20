@@ -23,6 +23,7 @@ dependencies:
   gal: ^2.3.3
   custom_refresh_indicator: ^4.0.2
   http: ^1.2.2
+  appwrite: ^17.1.0
 
 dev_dependencies:
   flutter_test:
