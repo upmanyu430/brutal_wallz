@@ -1,5 +1,268 @@
 [
     {
+        "id":  "11164",
+        "title":  "11164",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/11164.jpg",
+        "thumbnailPath":  "assets/wallpapers/11164.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "11516",
+        "title":  "11516",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/11516.jpg",
+        "thumbnailPath":  "assets/wallpapers/11516.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "11550",
+        "title":  "11550",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/11550.jpg",
+        "thumbnailPath":  "assets/wallpapers/11550.jpg",
+        "tags":  [
+                     "purple"
+                 ]
+    },
+    {
+        "id":  "12014",
+        "title":  "12014",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/12014.jpg",
+        "thumbnailPath":  "assets/wallpapers/12014.jpg",
+        "tags":  [
+                     "green"
+                 ]
+    },
+    {
+        "id":  "12066",
+        "title":  "12066",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/12066.jpg",
+        "thumbnailPath":  "assets/wallpapers/12066.jpg",
+        "tags":  [
+                     "orange"
+                 ]
+    },
+    {
+        "id":  "14226",
+        "title":  "14226",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/14226.png",
+        "thumbnailPath":  "assets/wallpapers/14226.png",
+        "tags":  [
+                     "green"
+                 ]
+    },
+    {
+        "id":  "15236",
+        "title":  "15236",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/15236.png",
+        "thumbnailPath":  "assets/wallpapers/15236.png",
+        "tags":  [
+                     "red",
+                     "light"
+                 ]
+    },
+    {
+        "id":  "15439",
+        "title":  "15439",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/15439.png",
+        "thumbnailPath":  "assets/wallpapers/15439.png",
+        "tags":  [
+                     "red"
+                 ]
+    },
+    {
+        "id":  "15447",
+        "title":  "15447",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/15447.png",
+        "thumbnailPath":  "assets/wallpapers/15447.png",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "15638",
+        "title":  "15638",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/15638.png",
+        "thumbnailPath":  "assets/wallpapers/15638.png",
+        "tags":  [
+                     "red"
+                 ]
+    },
+    {
+        "id":  "16007",
+        "title":  "16007",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/16007.png",
+        "thumbnailPath":  "assets/wallpapers/16007.png",
+        "tags":  [
+                     "blue",
+                     "red"
+                 ]
+    },
+    {
+        "id":  "16211",
+        "title":  "16211",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/16211.png",
+        "thumbnailPath":  "assets/wallpapers/16211.png",
+        "tags":  [
+                     "orange"
+                 ]
+    },
+    {
+        "id":  "16648",
+        "title":  "16648",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/16648.png",
+        "thumbnailPath":  "assets/wallpapers/16648.png",
+        "tags":  [
+                     "orange",
+                     "purple"
+                 ]
+    },
+    {
+        "id":  "18210",
+        "title":  "18210",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/18210.png",
+        "thumbnailPath":  "assets/wallpapers/18210.png",
+        "tags":  [
+                     "blue",
+                     "light"
+                 ]
+    },
+    {
+        "id":  "18272",
+        "title":  "18272",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/18272.png",
+        "thumbnailPath":  "assets/wallpapers/18272.png",
+        "tags":  [
+                     "blue",
+                     "light"
+                 ]
+    },
+    {
+        "id":  "18442",
+        "title":  "18442",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/18442.png",
+        "thumbnailPath":  "assets/wallpapers/18442.png",
+        "tags":  [
+                     "red",
+                     "orange"
+                 ]
+    },
+    {
+        "id":  "19595",
+        "title":  "19595",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/19595.png",
+        "thumbnailPath":  "assets/wallpapers/19595.png",
+        "tags":  [
+                     "orange",
+                     "red"
+                 ]
+    },
+    {
+        "id":  "19802",
+        "title":  "19802",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/19802.png",
+        "thumbnailPath":  "assets/wallpapers/19802.png",
+        "tags":  [
+                     "cyan",
+                     "blue",
+                     "dark"
+                 ]
+    },
+    {
+        "id":  "19827",
+        "title":  "19827",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/19827.png",
+        "thumbnailPath":  "assets/wallpapers/19827.png",
+        "tags":  [
+                     "cyan"
+                 ]
+    },
+    {
+        "id":  "20668",
+        "title":  "20668",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/20668.jpg",
+        "thumbnailPath":  "assets/wallpapers/20668.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "21499",
+        "title":  "21499",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/21499.jpg",
+        "thumbnailPath":  "assets/wallpapers/21499.jpg",
+        "tags":  [
+                     "blue",
+                     "light"
+                 ]
+    },
+    {
+        "id":  "22241",
+        "title":  "22241",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/22241.jpg",
+        "thumbnailPath":  "assets/wallpapers/22241.jpg",
+        "tags":  [
+                     "blue",
+                     "dark"
+                 ]
+    },
+    {
+        "id":  "22364",
+        "title":  "22364",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/22364.jpg",
+        "thumbnailPath":  "assets/wallpapers/22364.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "23121",
+        "title":  "23121",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/23121.jpg",
+        "thumbnailPath":  "assets/wallpapers/23121.jpg",
+        "tags":  [
+                     "green",
+                     "light"
+                 ]
+    },
+    {
+        "id":  "3579",
+        "title":  "3579",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/3579.png",
+        "thumbnailPath":  "assets/wallpapers/3579.png",
+        "tags":  [
+                     "red",
+                     "dark"
+                 ]
+    },
+    {
         "id":  "3662-1724947786586",
         "title":  "3662 1724947786586",
         "category":  "general",
@@ -10,11 +273,372 @@
                  ]
     },
     {
+        "id":  "4235",
+        "title":  "4235",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/4235.png",
+        "thumbnailPath":  "assets/wallpapers/4235.png",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "51099",
+        "title":  "51099",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/51099.jpg",
+        "thumbnailPath":  "assets/wallpapers/51099.jpg",
+        "tags":  [
+                     "red",
+                     "dark"
+                 ]
+    },
+    {
+        "id":  "51922",
+        "title":  "51922",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/51922.jpg",
+        "thumbnailPath":  "assets/wallpapers/51922.jpg",
+        "tags":  [
+                     "orange",
+                     "yellow",
+                     "light"
+                 ]
+    },
+    {
+        "id":  "53347",
+        "title":  "53347",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/53347.jpg",
+        "thumbnailPath":  "assets/wallpapers/53347.jpg",
+        "tags":  [
+                     "purple"
+                 ]
+    },
+    {
+        "id":  "55016",
+        "title":  "55016",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/55016.jpg",
+        "thumbnailPath":  "assets/wallpapers/55016.jpg",
+        "tags":  [
+                     "red"
+                 ]
+    },
+    {
+        "id":  "60284",
+        "title":  "60284",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/60284.jpg",
+        "thumbnailPath":  "assets/wallpapers/60284.jpg",
+        "tags":  [
+                     "red"
+                 ]
+    },
+    {
+        "id":  "60589",
+        "title":  "60589",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/60589.jpg",
+        "thumbnailPath":  "assets/wallpapers/60589.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "65241",
+        "title":  "65241",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/65241.png",
+        "thumbnailPath":  "assets/wallpapers/65241.png",
+        "tags":  [
+                     "yellow",
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "65477",
+        "title":  "65477",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/65477.jpg",
+        "thumbnailPath":  "assets/wallpapers/65477.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "66057_1",
+        "title":  "66057 1",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/66057_1.jpg",
+        "thumbnailPath":  "assets/wallpapers/66057_1.jpg",
+        "tags":  [
+                     "red"
+                 ]
+    },
+    {
+        "id":  "6701",
+        "title":  "6701",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/6701.png",
+        "thumbnailPath":  "assets/wallpapers/6701.png",
+        "tags":  [
+                     "cyan"
+                 ]
+    },
+    {
         "id":  "698-1726818868655",
         "title":  "698 1726818868655",
         "category":  "general",
         "imagePath":  "assets/wallpapers/698-1726818868655.jpg",
         "thumbnailPath":  "assets/wallpapers/698-1726818868655.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "71002",
+        "title":  "71002",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/71002.jpg",
+        "thumbnailPath":  "assets/wallpapers/71002.jpg",
+        "tags":  [
+                     "orange"
+                 ]
+    },
+    {
+        "id":  "74578",
+        "title":  "74578",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/74578.jpg",
+        "thumbnailPath":  "assets/wallpapers/74578.jpg",
+        "tags":  [
+                     "yellow",
+                     "cyan"
+                 ]
+    },
+    {
+        "id":  "78821",
+        "title":  "78821",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/78821.jpg",
+        "thumbnailPath":  "assets/wallpapers/78821.jpg",
+        "tags":  [
+                     "green",
+                     "cyan"
+                 ]
+    },
+    {
+        "id":  "7890",
+        "title":  "7890",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/7890.png",
+        "thumbnailPath":  "assets/wallpapers/7890.png",
+        "tags":  [
+                     "green"
+                 ]
+    },
+    {
+        "id":  "79027",
+        "title":  "79027",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/79027.jpg",
+        "thumbnailPath":  "assets/wallpapers/79027.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "7964",
+        "title":  "7964",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/7964.png",
+        "thumbnailPath":  "assets/wallpapers/7964.png",
+        "tags":  [
+                     "yellow",
+                     "light"
+                 ]
+    },
+    {
+        "id":  "81973",
+        "title":  "81973",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/81973.jpg",
+        "thumbnailPath":  "assets/wallpapers/81973.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "84938",
+        "title":  "84938",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/84938.jpg",
+        "thumbnailPath":  "assets/wallpapers/84938.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "85896",
+        "title":  "85896",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/85896.jpg",
+        "thumbnailPath":  "assets/wallpapers/85896.jpg",
+        "tags":  [
+                     "yellow",
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "86418",
+        "title":  "86418",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/86418.jpg",
+        "thumbnailPath":  "assets/wallpapers/86418.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "8662",
+        "title":  "8662",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/8662.png",
+        "thumbnailPath":  "assets/wallpapers/8662.png",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "88001",
+        "title":  "88001",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/88001.jpg",
+        "thumbnailPath":  "assets/wallpapers/88001.jpg",
+        "tags":  [
+                     "red"
+                 ]
+    },
+    {
+        "id":  "88824",
+        "title":  "88824",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/88824.jpg",
+        "thumbnailPath":  "assets/wallpapers/88824.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "90815",
+        "title":  "90815",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/90815.png",
+        "thumbnailPath":  "assets/wallpapers/90815.png",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "92601",
+        "title":  "92601",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/92601.jpg",
+        "thumbnailPath":  "assets/wallpapers/92601.jpg",
+        "tags":  [
+                     "red",
+                     "amoled",
+                     "dark"
+                 ]
+    },
+    {
+        "id":  "94076",
+        "title":  "94076",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/94076.jpg",
+        "thumbnailPath":  "assets/wallpapers/94076.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "95182",
+        "title":  "95182",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/95182.jpg",
+        "thumbnailPath":  "assets/wallpapers/95182.jpg",
+        "tags":  [
+                     "yellow",
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "97116",
+        "title":  "97116",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/97116.png",
+        "thumbnailPath":  "assets/wallpapers/97116.png",
+        "tags":  [
+                     "yellow"
+                 ]
+    },
+    {
+        "id":  "97803",
+        "title":  "97803",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/97803.png",
+        "thumbnailPath":  "assets/wallpapers/97803.png",
+        "tags":  [
+                     "yellow"
+                 ]
+    },
+    {
+        "id":  "97902",
+        "title":  "97902",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/97902.jpg",
+        "thumbnailPath":  "assets/wallpapers/97902.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "98900",
+        "title":  "98900",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/98900.jpg",
+        "thumbnailPath":  "assets/wallpapers/98900.jpg",
+        "tags":  [
+                     "orange"
+                 ]
+    },
+    {
+        "id":  "99025",
+        "title":  "99025",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/99025.png",
+        "thumbnailPath":  "assets/wallpapers/99025.png",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "99867",
+        "title":  "99867",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/99867.jpg",
+        "thumbnailPath":  "assets/wallpapers/99867.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "99948 (1)",
+        "title":  "99948 (1)",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/99948 (1).png",
+        "thumbnailPath":  "assets/wallpapers/99948 (1).png",
         "tags":  [
                      "blue"
                  ]
@@ -496,6 +1120,48 @@
         "category":  "general",
         "imagePath":  "assets/wallpapers/IMG_20260308_102703_369.jpg",
         "thumbnailPath":  "assets/wallpapers/IMG_20260308_102703_369.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "IMG_20261213_233341_611",
+        "title":  "IMG 20261213 233341 611",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/IMG_20261213_233341_611.jpg",
+        "thumbnailPath":  "assets/wallpapers/IMG_20261213_233341_611.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "IMG_20261213_233423_771",
+        "title":  "IMG 20261213 233423 771",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/IMG_20261213_233423_771.jpg",
+        "thumbnailPath":  "assets/wallpapers/IMG_20261213_233423_771.jpg",
+        "tags":  [
+                     "blue"
+                 ]
+    },
+    {
+        "id":  "IMG_20261213_233452_969",
+        "title":  "IMG 20261213 233452 969",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/IMG_20261213_233452_969.jpg",
+        "thumbnailPath":  "assets/wallpapers/IMG_20261213_233452_969.jpg",
+        "tags":  [
+                     "orange",
+                     "yellow",
+                     "light"
+                 ]
+    },
+    {
+        "id":  "IMG_20261214_140305_664",
+        "title":  "IMG 20261214 140305 664",
+        "category":  "general",
+        "imagePath":  "assets/wallpapers/IMG_20261214_140305_664.jpg",
+        "thumbnailPath":  "assets/wallpapers/IMG_20261214_140305_664.jpg",
         "tags":  [
                      "blue"
                  ]
