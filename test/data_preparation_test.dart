@@ -32,15 +32,29 @@ void main() {
       expect(map['imagePath'], isNotEmpty);
       expect(map['thumbnailPath'], isNotEmpty);
 
-      // Verify that full-resolution image exists on disk and has non-zero size
-      final imageFile = File(map['imagePath'] as String);
-      expect(imageFile.existsSync(), isTrue, reason: '${map['imagePath']} should exist on disk');
-      expect(imageFile.lengthSync(), greaterThan(0), reason: '${map['imagePath']} should not be empty');
+      final imagePath = map['imagePath'] as String;
+      final thumbPath = map['thumbnailPath'] as String;
 
-      // Verify that thumbnail image exists on disk and has non-zero size
-      final thumbFile = File(map['thumbnailPath'] as String);
-      expect(thumbFile.existsSync(), isTrue, reason: '${map['thumbnailPath']} should exist on disk');
-      expect(thumbFile.lengthSync(), greaterThan(0), reason: '${map['thumbnailPath']} should not be empty');
+      // Verify each image/thumbnail is either a valid remote HTTP(S) URL or an existing local file
+      if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+        final uri = Uri.tryParse(imagePath);
+        expect(uri, isNotNull, reason: '$imagePath should be a valid URL');
+        expect(uri!.hasAuthority, isTrue, reason: '$imagePath should have a host');
+      } else {
+        final imageFile = File(imagePath);
+        expect(imageFile.existsSync(), isTrue, reason: '$imagePath should exist on disk');
+        expect(imageFile.lengthSync(), greaterThan(0), reason: '$imagePath should not be empty');
+      }
+
+      if (thumbPath.startsWith('http://') || thumbPath.startsWith('https://')) {
+        final uri = Uri.tryParse(thumbPath);
+        expect(uri, isNotNull, reason: '$thumbPath should be a valid URL');
+        expect(uri!.hasAuthority, isTrue, reason: '$thumbPath should have a host');
+      } else {
+        final thumbFile = File(thumbPath);
+        expect(thumbFile.existsSync(), isTrue, reason: '$thumbPath should exist on disk');
+        expect(thumbFile.lengthSync(), greaterThan(0), reason: '$thumbPath should not be empty');
+      }
     }
   });
 }

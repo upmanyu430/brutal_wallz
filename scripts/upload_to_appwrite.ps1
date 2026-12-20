@@ -12,18 +12,6 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $jsonPath = Join-Path $repoRoot 'assets\wallpapers.json'
 
-if (-not $DryRun -and [string]::IsNullOrWhiteSpace($env:APPWRITE_API_KEY)) {
-    Write-Error @"
-APPWRITE_API_KEY is not set.
-Create a temporary API key in Appwrite Console (Overview -> Integrations -> API Keys)
-with the 'files.write' scope, then run:
-  `$env:APPWRITE_API_KEY = '<your-key>'
-  .\scripts\upload_to_appwrite.ps1
-Delete the API key from the Appwrite Console when done.
-"@
-    exit 1
-}
-
 function Get-AppwriteFileId {
     param([string]$RawId)
 
@@ -72,32 +60,34 @@ for ($i = 0; $i -lt $total; $i++) {
     $usedIds[$fileId] = $true
 
     $viewUrl = "$Endpoint/storage/buckets/$BucketId/files/$fileId/view?project=$ProjectId"
-    $previewUrl = "$Endpoint/storage/buckets/$BucketId/files/$fileId/preview?project=$ProjectId&width=$PreviewWidth&quality=$PreviewQuality&output=webp"
+    # Appwrite Free plan blocks /preview image transformations (403 storage_image_transformations_blocked).
+    $previewUrl = $viewUrl
 
     if ($DryRun) {
         Write-Host "[$n/$total] DRY-RUN: $($item.imagePath) -> fileId='$fileId'"
         continue
     }
 
-    $uploadUrl = "$Endpoint/storage/buckets/$BucketId/files"
-    $httpCode = & curl.exe -sS -o "$env:TEMP\appwrite_upload_resp.json" -w "%{http_code}" `
-        -X POST "$uploadUrl" `
-        -H "X-Appwrite-Project: $ProjectId" `
-        -H "X-Appwrite-Key: $($env:APPWRITE_API_KEY)" `
-        -F "fileId=$fileId" `
-        -F "file=@$localPath"
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $out = & appwrite storage create-file --bucket-id $BucketId --file-id $fileId --file $localPath --json 2>&1 | Out-String
+    $exitCode = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
 
-    if ($httpCode -eq '201' -or $httpCode -eq '409') {
-        $status = if ($httpCode -eq '201') { 'UPLOADED' } else { 'EXISTS' }
+    if ($exitCode -eq 0 -or $out -match 'already exists|storage_file_already_exists|409') {
+        $status = if ($exitCode -eq 0) { 'UPLOADED' } else { 'EXISTS' }
         $item.imagePath = $viewUrl
         $item.thumbnailPath = $previewUrl
         Write-Host "[$n/$total] $status ($fileId)"
-        if ($httpCode -eq '201') { $uploaded++ } else { $skipped++ }
+        if ($exitCode -eq 0) { $uploaded++ } else { $skipped++ }
+
+        # Persist progress every 10 items and on the last item
+        if (($n % 10 -eq 0) -or ($n -eq $total)) {
+            $jsonOut = $wallpapers | ConvertTo-Json -Depth 5
+            [System.IO.File]::WriteAllText($jsonPath, $jsonOut, [System.Text.UTF8Encoding]::new($false))
+        }
     } else {
-        $resp = if (Test-Path "$env:TEMP\appwrite_upload_resp.json") {
-            Get-Content "$env:TEMP\appwrite_upload_resp.json" -Raw
-        } else { '' }
-        Write-Warning "[$n/$total] FAILED ($httpCode) for $($item.imagePath): $resp"
+        Write-Warning "[$n/$total] FAILED ($exitCode) for $($item.imagePath): $($out.Trim())"
         $failed++
     }
 }
@@ -105,9 +95,6 @@ for ($i = 0; $i -lt $total; $i++) {
 if (-not $DryRun) {
     $jsonOut = $wallpapers | ConvertTo-Json -Depth 5
     [System.IO.File]::WriteAllText($jsonPath, $jsonOut, [System.Text.UTF8Encoding]::new($false))
-    if (Test-Path "$env:TEMP\appwrite_upload_resp.json") {
-        Remove-Item "$env:TEMP\appwrite_upload_resp.json" -Force
-    }
     Write-Output ""
     Write-Output "Done. Uploaded: $uploaded | Skipped/Existing: $skipped | Failed: $failed | Total: $total"
 } else {

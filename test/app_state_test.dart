@@ -24,8 +24,8 @@ void main() {
     expect(first.id, isNotEmpty);
     expect(first.title, isNotEmpty);
     expect(first.cat, isNotEmpty);
-    expect(first.imageUrl, startsWith('assets/wallpapers/'));
-    expect(first.thumbnailUrl, startsWith('assets/wallpapers/'));
+    expect(first.imageUrl, startsWith('https://sgp.cloud.appwrite.io/v1/storage/buckets/wallpapers/files/'));
+    expect(first.thumbnailUrl, startsWith('https://sgp.cloud.appwrite.io/v1/storage/buckets/wallpapers/files/'));
   });
 
   test('fetchWallpapers does not reload if already populated', () async {

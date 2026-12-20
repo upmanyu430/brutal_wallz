@@ -53,5 +53,4 @@ flutter:
     - assets/
     - assets/icon/
     - assets/fonts/
-    - assets/wallpapers/
     - assets/wallpapers.json
