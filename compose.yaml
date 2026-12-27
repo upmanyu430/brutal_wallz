@@ -1,0 +1,10 @@
+services:
+  brutal-wallz:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: brutal-wallz:latest
+    container_name: brutal-wallz
+    ports:
+      - "8080:80"
+    restart: unless-stopped
