@@ -6,22 +6,22 @@
  ▀▀▀─ ▀─▀▀ ─▀▀▀ ──▀── ▀──▀ ▀▀▀   ─▀─▀─ ▀──▀ ▀▀▀ ▀▀▀ ▀▀▀─
 ```
 
-> **A bold, high-contrast, neo-brutalist wallpaper application engineered with Flutter & native Kotlin.**
+> **A bold, high-contrast, neo-brutalist wallpaper application engineered with Flutter, Appwrite Cloud Storage & native Kotlin.**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.27.4-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.2+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
+[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Web-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
+[![Backend](https://img.shields.io/badge/Storage-Appwrite%20Cloud-F02E65?style=for-the-badge&logo=appwrite&logoColor=white)](https://appwrite.io)
 [![Design](https://img.shields.io/badge/Aesthetic-Neo--Brutalist-FDE047?style=for-the-badge&color=FDE047&labelColor=000000)](https://github.com)
-[![Tests](https://img.shields.io/badge/Tests-63%2F63%20Passing-86EFAC?style=for-the-badge&labelColor=000000)](https://github.com)
 [![License](https://img.shields.io/badge/License-MIT-F9A8D4?style=for-the-badge&labelColor=000000)](LICENSE)
 
 ---
 
 ## 🖤 Overview
 
-**Brutal Wallz** reimagines mobile wallpaper discovery through the lens of **Neo-Brutalism**. Stripping away delicate gradients and subtle glassmorphism, it embraces unapologetic raw design: heavy 2–3px solid black borders, hard offset drop shadows (`4px 4px 0px #000000`), a high-contrast pastel pop palette, and industrial monospace typography powered by **Ubuntu Sans Mono**.
+**Brutal Wallz** reimagines mobile wallpaper discovery through the lens of **Neo-Brutalism**. Stripping away delicate gradients and subtle glassmorphism, it embraces unapologetic raw design: heavy 2–3px solid black borders, hard offset drop shadows (`4px 4px 0px #000000`), a high-contrast pastel pop palette, and industrial monospace typography powered by **Ubuntu Sans Mono** and **Gabarito**.
 
-Beyond aesthetics, Brutal Wallz is built for speed and reliability. It combines an **offline-first curated asset bundle** with a **zero-dependency native Kotlin `WallpaperManager`** engine, allowing you to preview, test, save, and apply wallpapers to your device in milliseconds.
+Beyond aesthetics, Brutal Wallz is built for speed and reliability. It pairs an **Appwrite Cloud Storage** wallpaper CDN (`assets/wallpapers.json` manifest) with multi-tier disk caching (`cached_network_image`) and a **zero-dependency native Kotlin `WallpaperManager`** engine, allowing you to preview, test, save, and apply wallpapers to your device in milliseconds.
 
 ---
 
@@ -31,17 +31,18 @@ Beyond aesthetics, Brutal Wallz is built for speed and reliability. It combines 
 - 📳 **Semantic Haptic Feedback**: Centralized `HapticService` with tiered tactile cues (`selection`, `light`, `medium`, `heavy`, plus two-beat `success`/`error`/`warning` patterns), cooldown debouncing, and a persistent Settings toggle.
 - 📐 **Responsive Phone & Tablet Layout**: Centered floating 3-button neo-brutalist dock on both phones and tablets, slim `48dp` search bar, and adaptive grid columns (`3` on phone, `4` on tablet portrait, `6` on tablet landscape).
 - ⚡ **Composite-Only Motion**: Modal slides, toasts, pull-to-refresh, progress bars, and button press shadows run on composite-only `transform`/`opacity` layers with `RepaintBoundary` isolation.
+- ☁️ **Appwrite Cloud Storage**: 177 curated high-resolution wallpapers hosted on Appwrite Cloud Storage (`wallpapers` bucket) with structured metadata and color tags in `assets/wallpapers.json`.
 - 📱 **Native Android Wallpaper Engine**: Direct platform channel integration (`MethodChannel('async_wallpaper')`) with Android's native `WallpaperManager`. Set wallpapers to **Home Screen**, **Lock Screen**, or **Both** instantly without heavy third-party plugins.
 - 👁️ **Interactive Lock Screen Simulator**: Tap the preview icon to project simulated lock-screen elements (clock, date, notification bar) over any wallpaper to verify composition before applying.
 - 💾 **Direct-to-Gallery Downloads**: Save full-resolution wallpapers to the device photo library with one tap using native storage APIs (`gal`).
-- 📦 **Offline-Ready & Bundled Collections**: Pre-packaged with curated high-resolution wallpapers and structured JSON metadata (`assets/wallpapers.json`) for zero-latency instant offline exploration.
-- 🔍 **Instant Search & Color/Category Tags**: Real-time filtering across wallpaper titles, categories (`General`, `Anime`, `People`), and color/aesthetic tags.
+- 🔍 **Instant Search & Color/Tone Tags**: Real-time filtering across wallpaper titles, categories, and auto-indexed dominant color/tone tags (`red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `purple`, `pink`, `amoled`, `dark`, `light`, `monochrome`).
 - ❤️ **Persistent Favorites Collection**: Bookmark favorite wallpapers with instant offline persistence via `SharedPreferences`.
 - 🔄 **Custom Tactile Pull-to-Refresh**: Neo-brutalist animated pull-to-refresh (`BrutalRefreshIndicator`) with armed haptic snap and completion feedback.
 - 🌗 **Adaptive Dual Themes**: Light Neo-Brutalist (cream paper background `#F4F0E6`) and high-contrast Dark Mono mode.
 - 🧭 **Declarative Routing**: Smooth fade transitions using `go_router` (`/splash-page` ➔ `/loading-page` ➔ `/home-page`).
-- 🛠️ **Automated Wallhaven Scraper CLI**: Built-in asset pipeline script (`scripts/download_wallpapers.dart`) with rate-limiting, exponential backoff, and automatic metadata manifest generation.
-- 🧪 **Comprehensive Test Suite**: 63 automated unit, widget, and platform-channel mock tests running on GitHub Actions CI.
+- 🔔 **In-App GitHub Releases Updater**: Built-in `UpdateService` that checks GitHub Releases for newer APK versions directly from Settings.
+- 🐳 **Containerized Web Deployment**: Ready-to-run `Dockerfile`, `compose.yaml`, and `nginx.conf` for serving the Flutter web build.
+- 🛠️ **Asset Pipeline & Appwrite CLI Scripts**: Built-in scripts for scraping (`download_wallpapers.dart`), dominant color re-indexing (`reindex_wallpapers.ps1`), and uploading to Appwrite (`upload_to_appwrite.ps1`).
 
 ---
 
@@ -59,7 +60,7 @@ Brutal Wallz adheres strictly to a signature neo-brutalist color system:
 | ![#FDBA74](https://via.placeholder.com/15/FDBA74/000000?text=+) | **Warm Orange** | `#FDBA74` | Warning cues, tertiary actions |
 | ![#000000](https://via.placeholder.com/15/000000/FFFFFF?text=+) | **Ink Black** | `#000000` | High-contrast 2–3px structural borders & 4px hard drop shadows |
 
-**Typography**: Monospaced weights (Regular, Medium, SemiBold, Bold) provided by [`Ubuntu Sans Mono`](https://fonts.google.com/specimen/Ubuntu+Sans+Mono).
+**Typography**: Monospaced weights (Regular, Medium, SemiBold, Bold) provided by [`Ubuntu Sans Mono`](https://fonts.google.com/specimen/Ubuntu+Sans+Mono) alongside bundled `Gabarito` display fonts in `assets/fonts/`.
 
 ---
 
@@ -81,14 +82,14 @@ Brutal Wallz adheres strictly to a signature neo-brutalist color system:
 ├────────────────────────┤
 │  [1] Explore Gallery   │  ➜ Responsive 3/4/6-col grid, slim search, pull-to-refresh
 │  [2] Favorites         │  ➜ Persisted saved wallpapers
-│  [3] Settings          │  ➜ Dark mode, haptic feedback toggle, cache clearing, info
+│  [3] Settings          │  ➜ Dark mode, haptic feedback toggle, cache clearing, updates
 └───────────┬────────────┘
             │ (Tap wallpaper card)
             ▼
 ┌────────────────────────┐
 │   Wallpaper Modal      │
 ├────────────────────────┤
-│  • Fullscreen View     │  ➜ High-res cached network / local asset render
+│  • Fullscreen View     │  ➜ High-res cached Appwrite network render
 │  • Lock Screen Sim     │  ➜ Overlay real-time clock & notification preview
 │  • Save to Gallery     │  ➜ Direct file export via Gal
 │  • Set Wallpaper       │  ➜ Bottom sheet: [Home] / [Lock] / [Both Screens]
@@ -101,13 +102,13 @@ Brutal Wallz adheres strictly to a signature neo-brutalist color system:
 
 ```
 brutal_wallz/
-├── .github/workflows/       # GitHub Actions CI pipeline (linting & tests)
+├── .github/workflows/       # GitHub Actions CI & release workflows
 ├── android/                 # Native Android container & WallpaperManager implementation
 │   └── app/src/main/kotlin/.../MainActivity.kt  # MethodChannel native wallpaper handler
 ├── assets/
-│   ├── fonts/               # Ubuntu Sans Mono font family
-│   ├── wallpapers/          # Curated offline high-res wallpaper assets
-│   └── wallpapers.json      # Structured wallpaper metadata database
+│   ├── fonts/               # Bundled Gabarito font family
+│   ├── icon/                # App launcher & splash icon assets
+│   └── wallpapers.json      # Structured wallpaper manifest (177 Appwrite entries)
 ├── bin/
 │   └── test_api.dart        # Standalone API probe script
 ├── lib/
@@ -127,12 +128,21 @@ brutal_wallz/
 │   │   ├── loading_page.dart              # Animated splash transition
 │   │   └── splash_page.dart               # Cold-start choreographed splash screen
 │   ├── services/
+│   │   ├── appwrite_client.dart           # Appwrite Cloud client & storage bucket config
 │   │   ├── haptic_service.dart            # Semantic haptic coordinator with debouncing & patterns
+│   │   ├── update_service.dart            # GitHub Releases update checker
 │   │   └── wallpaper_service.dart         # MethodChannel bridge to native WallpaperManager
 │   └── main.dart                          # App initialization, SharedPreferences, MultiProvider
 ├── scripts/
-│   └── download_wallpapers.dart           # Wallhaven API scraper & asset bundler
-└── test/                                  # 63 automated unit, widget, and mock tests
+│   ├── download_wallpapers.dart           # Wallhaven API scraper & asset bundler
+│   ├── generate_app_icons_test.dart       # App icon generation helper
+│   ├── reindex_wallpapers.ps1             # Dominant color & tone tag indexer
+│   └── upload_to_appwrite.ps1             # Appwrite Storage uploader & manifest updater
+├── test/                                  # Unit, widget, and platform-channel mock tests
+├── appwrite.config.json                   # Appwrite project configuration
+├── compose.yaml                           # Docker Compose config for Flutter web
+├── Dockerfile                             # Multi-stage Flutter web container build
+└── nginx.conf                             # Nginx config for containerized web serving
 ```
 
 ---
@@ -142,6 +152,7 @@ brutal_wallz/
 | Package | Version | Purpose |
 |:---|:---|:---|
 | [`flutter`](https://flutter.dev) | `3.27.4` | Cross-platform UI toolkit |
+| [`appwrite`](https://pub.dev/packages/appwrite) | `^17.1.0` | Appwrite Cloud Storage client |
 | [`provider`](https://pub.dev/packages/provider) | `^6.1.5` | Reactive app state management (`AppState`) |
 | [`go_router`](https://pub.dev/packages/go_router) | `^16.1.0` | Declarative routing and deep navigation |
 | [`google_fonts`](https://pub.dev/packages/google_fonts) | `^6.3.0` | Monospaced typography (`Ubuntu Sans Mono`) |
@@ -150,7 +161,8 @@ brutal_wallz/
 | [`gal`](https://pub.dev/packages/gal) | `^2.3.3` | Cross-platform gallery storage and photo saving |
 | [`shared_preferences`](https://pub.dev/packages/shared_preferences) | `^2.5.3` | Persistent storage for bookmarks and user settings |
 | [`custom_refresh_indicator`](https://pub.dev/packages/custom_refresh_indicator) | `^4.0.2` | Custom neo-brutalist pull-to-refresh physics |
-| [`dio`](https://pub.dev/packages/dio) | `^5.11.1` | HTTP client for remote network requests |
+| [`http`](https://pub.dev/packages/http) | `^1.2.2` | Lightweight HTTP client for GitHub Releases update checks |
+| [`dio`](https://pub.dev/packages/dio) | `^5.11.1` | HTTP client for wallpaper scraping & network utilities |
 
 ---
 
@@ -162,6 +174,7 @@ Ensure you have the following installed:
 - [Flutter SDK](https://docs.flutter.dev/get-started/install) (`>= 3.27.0`)
 - [Android SDK](https://developer.android.com/studio) (API level 21+)
 - [Git](https://git-scm.com/)
+- [Appwrite CLI](https://appwrite.io/docs/tooling/command-line/installation) *(optional, for uploading new wallpapers)*
 
 ### 1. Clone the Repository
 
@@ -184,28 +197,47 @@ Connect an Android device or launch an emulator:
 flutter run
 ```
 
+Or run the containerized web build with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
 ---
 
-## 🛠️ Offline Asset Scraper CLI
+## 🛠️ Wallpaper Pipeline & Appwrite Scripts
 
-Brutal Wallz includes a built-in Dart script to download fresh batches of wallpapers directly from Wallhaven and package them for offline bundling:
+Brutal Wallz includes PowerShell and Dart scripts to manage the wallpaper catalog:
+
+### Upload Wallpapers to Appwrite Storage
+
+Uploads local wallpapers referenced in `assets/wallpapers.json` to the Appwrite `wallpapers` bucket and updates `imagePath` / `thumbnailPath` to remote view URLs:
+
+```powershell
+pwsh scripts/upload_to_appwrite.ps1
+```
+
+### Re-Index Color & Tone Tags
+
+Analyzes image pixels on a 48×48 grid to assign dominant color and brightness tags (`amoled`, `dark`, `light`, `monochrome`, and hue tags):
+
+```powershell
+pwsh scripts/reindex_wallpapers.ps1
+```
+
+### Wallhaven Scraper CLI
+
+Downloads fresh batches of wallpapers from Wallhaven with rate-limit backoff:
 
 ```bash
 dart run scripts/download_wallpapers.dart
 ```
 
-### What this script does:
-1. Queries the Wallhaven API (`https://wallhaven.cc/api/v1/search?sorting=random`).
-2. Applies a custom User-Agent to prevent 403 CDN blocks.
-3. Downloads the top wallpapers into `assets/wallpapers/`.
-4. Handles API rate limits (`429 Too Many Requests`) with automatic exponential backoff.
-5. Updates `assets/wallpapers.json` with IDs, dimensions, categories, and relative asset paths.
-
 ---
 
 ## 🧪 Testing & Quality Assurance
 
-Brutal Wallz is covered by a robust test suite covering model parsing, reactive state transitions, custom widget rendering, wallpaper application, and system back gestures.
+Brutal Wallz includes unit, widget, and platform-channel mock tests in `test/`.
 
 ### Run All Tests
 
@@ -223,8 +255,8 @@ flutter analyze
 
 ```bash
 flutter test test/app_state_test.dart
-flutter test test/home_page_test.dart
-flutter test test/wallpaper_application_test.dart
+flutter test test/wallpaper_model_test.dart
+flutter test test/update_service_test.dart
 flutter test test/brutal_button_test.dart
 flutter test test/haptic_service_test.dart
 ```
