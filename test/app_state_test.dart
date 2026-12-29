@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brutal_wallz/globals/app_state.dart';
+import 'package:brutal_wallz/models/wallpaper_model.dart';
 
 /// Unit tests for [AppState] verifying wallpaper bundle loading,
 /// error management, and caching mechanisms.
@@ -8,7 +9,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('test fetchWallpapers loads offline wallpapers successfully', () async {
-    final state = AppState();
+    final state = AppState(remoteFetcher: () async => []);
 
     // Trigger wallpaper fetch from bundled assets
     await state.fetchWallpapers();
@@ -29,7 +30,7 @@ void main() {
   });
 
   test('fetchWallpapers does not reload if already populated', () async {
-    final state = AppState();
+    final state = AppState(remoteFetcher: () async => []);
 
     // First fetch loads the initial wallpaper list
     await state.fetchWallpapers();
@@ -41,14 +42,14 @@ void main() {
   });
 
   test('loadMore and refreshWallpapers methods complete successfully', () async {
-    final state = AppState();
+    final state = AppState(remoteFetcher: () async => []);
     await expectLater(state.loadMore(), completes);
     await expectLater(state.refreshWallpapers(), completes);
   });
 
   test('loadMore increments currentPage and appends unique slice of wallpapers',
       () async {
-    final state = AppState();
+    final state = AppState(remoteFetcher: () async => []);
     await state.fetchWallpapers();
     final initialCount = state.wallpapers.length;
     expect(initialCount, 24);
@@ -81,7 +82,7 @@ void main() {
   });
 
   test('loadMore short-circuits when isLoading or isFetchingMore is true', () async {
-    final state = AppState();
+    final state = AppState(remoteFetcher: () async => []);
     state.isLoading = true;
     await state.loadMore();
     expect(state.currentPage, 1);
@@ -89,7 +90,7 @@ void main() {
   });
 
   test('refreshWallpapers resets currentPage and reloads initial wallpapers', () async {
-    final state = AppState();
+    final state = AppState(remoteFetcher: () async => []);
     await state.fetchWallpapers();
     final initialCount = state.wallpapers.length;
 
@@ -104,6 +105,82 @@ void main() {
     expect(state.wallpapers.length, initialCount);
     expect(state.isLoading, isFalse);
     expect(state.isFetchingMore, isFalse);
+  });
+
+  test('fetchWallpapers merges remote Appwrite wallpapers newest-first with local tags',
+      () async {
+    const newRemote = WallpaperModel(
+      id: 'brand_new_wall',
+      title: 'brand new wall',
+      cat: 'general',
+      imageUrl:
+          'https://sgp.cloud.appwrite.io/v1/storage/buckets/wallpapers/files/brand_new_wall/view?project=6b280bb3003053c7a374',
+      thumbnailUrl:
+          'https://sgp.cloud.appwrite.io/v1/storage/buckets/wallpapers/files/brand_new_wall/view?project=6b280bb3003053c7a374',
+    );
+    const knownRemote = WallpaperModel(
+      id: '11164',
+      title: '11164',
+      cat: 'general',
+      imageUrl:
+          'https://sgp.cloud.appwrite.io/v1/storage/buckets/wallpapers/files/11164/view?project=6b280bb3003053c7a374',
+      thumbnailUrl:
+          'https://sgp.cloud.appwrite.io/v1/storage/buckets/wallpapers/files/11164/view?project=6b280bb3003053c7a374',
+    );
+
+    final state = AppState(
+      remoteFetcher: () async => [newRemote, knownRemote],
+    );
+
+    await state.fetchWallpapers();
+
+    expect(state.error, isNull);
+    expect(state.wallpapers.first.id, 'brand_new_wall');
+    expect(state.allWallpapers[1].id, '11164');
+    // Local tags from assets/wallpapers.json are preserved for known entries.
+    expect(state.allWallpapers[1].tags, contains('blue'));
+    // Deduplication prevents 11164 from appearing twice.
+    final matches11164 =
+        state.allWallpapers.where((w) => w.id == '11164').toList();
+    expect(matches11164.length, 1);
+  });
+
+  test('fetchWallpapers falls back to bundled manifest when remote fetch fails',
+      () async {
+    final state = AppState(
+      remoteFetcher: () async => throw Exception('Network offline'),
+    );
+
+    await state.fetchWallpapers();
+
+    expect(state.error, isNull);
+    expect(state.isLoading, isFalse);
+    expect(state.wallpapers.length, 24);
+    expect(state.allWallpapers.length, 177);
+  });
+
+  test('refreshWallpapers picks up newly added remote wallpapers', () async {
+    var remoteList = <WallpaperModel>[];
+    final state = AppState(remoteFetcher: () async => remoteList);
+
+    await state.fetchWallpapers();
+    expect(state.allWallpapers.length, 177);
+
+    remoteList = [
+      const WallpaperModel(
+        id: 'fresh_upload',
+        title: 'fresh upload',
+        cat: 'general',
+        imageUrl:
+            'https://sgp.cloud.appwrite.io/v1/storage/buckets/wallpapers/files/fresh_upload/view?project=6b280bb3003053c7a374',
+        thumbnailUrl:
+            'https://sgp.cloud.appwrite.io/v1/storage/buckets/wallpapers/files/fresh_upload/view?project=6b280bb3003053c7a374',
+      ),
+    ];
+
+    await state.refreshWallpapers();
+    expect(state.allWallpapers.length, 178);
+    expect(state.wallpapers.first.id, 'fresh_upload');
   });
 }
 

@@ -3,16 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:brutal_wallz/main.dart';
 import 'package:brutal_wallz/models/wallpaper_model.dart';
+import 'package:brutal_wallz/services/appwrite_client.dart';
 import 'package:brutal_wallz/services/haptic_service.dart';
 import 'package:provider/provider.dart';
+
+/// Signature for fetching remote wallpaper entries.
+typedef RemoteWallpaperFetcher = Future<List<WallpaperModel>> Function();
 
 /// Global application state manager responsible for haptic preference,
 /// wallpaper asset loading, and notifying listeners of state updates.
 class AppState extends ChangeNotifier {
   /// Default constructor for [AppState].
-  AppState() {
+  ///
+  /// An optional [remoteFetcher] can be injected for testing; by default it
+  /// queries Appwrite Cloud Storage via [AppwriteClient.fetchRemoteWallpapers].
+  AppState({RemoteWallpaperFetcher? remoteFetcher})
+      : _remoteFetcher = remoteFetcher ?? AppwriteClient.fetchRemoteWallpapers {
     _loadHapticsPreference();
   }
+
+  final RemoteWallpaperFetcher _remoteFetcher;
 
   /// Convenience accessor to retrieve the [AppState] instance from the widget tree.
   /// Set [listen] to `false` when reading state outside of a widget's build method
@@ -70,7 +80,8 @@ class AppState extends ChangeNotifier {
   /// Holds an error description if the wallpaper fetching operation fails; otherwise null.
   String? error;
 
-  /// Loads bundled wallpaper metadata from local assets (`assets/wallpapers.json`).
+  /// Loads wallpaper metadata from Appwrite Cloud Storage and merges with
+  /// bundled `assets/wallpapers.json` for tags/titles and offline fallback.
   /// Prevents redundant fetches if data is already loaded or in progress.
   Future<void> fetchWallpapers() async {
     // Short-circuit if data has already been retrieved or an operation is in flight
@@ -83,17 +94,56 @@ class AppState extends ChangeNotifier {
     try {
       // Read the bundled wallpapers JSON file from application asset bundle
       final jsonString = await rootBundle.loadString('assets/wallpapers.json');
-
-      // Decode the raw JSON string into a list of dynamic map objects
       final List<dynamic> data = jsonDecode(jsonString) as List<dynamic>;
-
-      // Map each JSON entry to a strongly typed WallpaperModel instance,
-      // deduplicating by imageUrl to prevent repeated items.
-      final seenImages = <String>{};
-      _allWallpapers = data
+      final localWallpapers = data
           .map((json) => WallpaperModel.fromJson(json as Map<String, dynamic>))
-          .where((wall) => seenImages.add(wall.imageUrl))
           .toList();
+
+      final localByUrl = <String, WallpaperModel>{
+        for (final w in localWallpapers) w.imageUrl: w,
+      };
+      final localById = <String, WallpaperModel>{
+        for (final w in localWallpapers) w.id.toLowerCase(): w,
+      };
+
+      List<WallpaperModel> remoteWallpapers = const [];
+      try {
+        remoteWallpapers = await _remoteFetcher();
+      } catch (e) {
+        // Fall back gracefully to bundled assets/wallpapers.json when offline
+        debugPrint('Remote Appwrite fetch failed, using bundled manifest: $e');
+      }
+
+      final seenImages = <String>{};
+      final merged = <WallpaperModel>[];
+
+      for (final remote in remoteWallpapers) {
+        if (!seenImages.add(remote.imageUrl)) continue;
+        final localMatch =
+            localByUrl[remote.imageUrl] ?? localById[remote.id.toLowerCase()];
+        if (localMatch != null) {
+          merged.add(
+            WallpaperModel(
+              id: localMatch.id,
+              title: localMatch.title,
+              cat: localMatch.cat,
+              imageUrl: remote.imageUrl,
+              thumbnailUrl: remote.thumbnailUrl,
+              tags: localMatch.tags,
+            ),
+          );
+        } else {
+          merged.add(remote);
+        }
+      }
+
+      for (final local in localWallpapers) {
+        if (seenImages.add(local.imageUrl)) {
+          merged.add(local);
+        }
+      }
+
+      _allWallpapers = merged;
       wallpapers = _allWallpapers.take(_initialPageSize).toList();
     } catch (e) {
       // Log errors in debug mode and record a user-friendly error message
