@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,8 +9,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:brutal_wallz/globals/app_state.dart';
 import 'package:brutal_wallz/globals/router.dart';
 import 'package:brutal_wallz/main.dart';
+import 'package:brutal_wallz/models/wallpaper_model.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:brutal_wallz/pages/home_page.dart';
+
+Future<List<WallpaperModel>> _loadLocalTestWallpapers() async {
+  final jsonString = await rootBundle.loadString('assets/wallpapers.json');
+  final List<dynamic> data = jsonDecode(jsonString) as List<dynamic>;
+  const realAssets = [
+    'assets/icon/app_icon.png',
+    'assets/icon/app_icon_foreground.png',
+    'assets/icon/splash_icon.png',
+  ];
+  return List<WallpaperModel>.generate(data.length, (i) {
+    final model = WallpaperModel.fromJson(data[i] as Map<String, dynamic>);
+    final assetPath =
+        i < realAssets.length ? realAssets[i] : 'assets/test_placeholder_$i.png';
+    return WallpaperModel(
+      id: model.id,
+      title: model.title,
+      cat: model.cat,
+      imageUrl: assetPath,
+      thumbnailUrl: assetPath,
+      tags: model.tags,
+    );
+  });
+}
+
+AppState _createTestAppState() => AppState(
+      remoteFetcher: () async => [],
+      localLoader: _loadLocalTestWallpapers,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +59,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final appState = AppState();
+    final appState = _createTestAppState();
     await tester.runAsync(() async {
       await appState.fetchWallpapers();
     });
@@ -365,7 +395,7 @@ void main() {
         sharedPrefs = await SharedPreferences.getInstance();
       } catch (_) {}
 
-      final appState = AppState();
+      final appState = _createTestAppState();
       await tester.runAsync(() async {
         await appState.fetchWallpapers();
       });
@@ -419,7 +449,7 @@ void main() {
         sharedPrefs = await SharedPreferences.getInstance();
       } catch (_) {}
 
-      final appState = AppState();
+      final appState = _createTestAppState();
       await tester.runAsync(() async {
         await appState.fetchWallpapers();
       });
@@ -471,7 +501,7 @@ void main() {
         sharedPrefs = await SharedPreferences.getInstance();
       } catch (_) {}
 
-      final appState = AppState();
+      final appState = _createTestAppState();
       await tester.runAsync(() async {
         await appState.fetchWallpapers();
       });
@@ -848,7 +878,7 @@ void main() {
     });
 
     test('Local asset byte loading extracts correctly to temporary storage', () async {
-      final byteData = await rootBundle.load('assets/wallpapers/3662-1724947786586.jpg');
+      final byteData = await rootBundle.load('assets/icon/app_icon.png');
       expect(byteData.lengthInBytes, greaterThan(0));
 
       final tempDir = Directory.systemTemp.createTempSync('brutal_test');

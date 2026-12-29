@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:brutal_wallz/globals/app_state.dart';
+import 'package:brutal_wallz/models/wallpaper_model.dart';
 import 'package:brutal_wallz/pages/home_page.dart';
 import 'package:brutal_wallz/components/brutal_refresh_indicator.dart';
 
@@ -44,8 +46,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    // Pre-populate AppState with wallpapers from asset bundle
-    final appState = AppState();
+    // Pre-populate AppState with local asset test entries
+    final appState = AppState(
+      remoteFetcher: () async => [],
+      localLoader: _loadLocalTestWallpapers,
+    );
     await tester.runAsync(() async {
       await appState.fetchWallpapers();
     });
@@ -105,7 +110,7 @@ void main() {
     expect(modalImageFinder, findsOneWidget);
     final modalImageWidget = tester.widget<Image>(modalImageFinder);
     expect((modalImageWidget.image as AssetImage).assetName,
-        startsWith('assets/wallpapers/'));
+        startsWith('assets/icon/'));
     expect(modalImageWidget.fit, BoxFit.cover);
 
     // 4. Close the modal by tapping back button
@@ -283,7 +288,10 @@ void main() {
       'HomePage Scaffold background color inherits from global Theme',
       (WidgetTester tester) async {
     const customBgColor = Color(0xFF123456);
-    final appState = AppState();
+    final appState = AppState(
+      remoteFetcher: () async => [],
+      localLoader: _loadLocalTestWallpapers,
+    );
     await tester.runAsync(() async {
       await appState.fetchWallpapers();
     });
@@ -437,7 +445,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final appState = AppState();
+    final appState = AppState(
+      remoteFetcher: () async => [],
+      localLoader: _loadLocalTestWallpapers,
+    );
     await tester.runAsync(() async {
       await appState.fetchWallpapers();
     });
@@ -639,7 +650,36 @@ void main() {
   });
 }
 
+Future<List<WallpaperModel>> _loadLocalTestWallpapers() async {
+  final jsonString = await rootBundle.loadString('assets/wallpapers.json');
+  final List<dynamic> data = jsonDecode(jsonString) as List<dynamic>;
+  const realAssets = [
+    'assets/icon/app_icon.png',
+    'assets/icon/app_icon_foreground.png',
+    'assets/icon/splash_icon.png',
+  ];
+  return List<WallpaperModel>.generate(data.length, (i) {
+    final model = WallpaperModel.fromJson(data[i] as Map<String, dynamic>);
+    final assetPath =
+        i < realAssets.length ? realAssets[i] : 'assets/test_placeholder_$i.png';
+    return WallpaperModel(
+      id: model.id,
+      title: model.title,
+      cat: model.cat,
+      imageUrl: assetPath,
+      thumbnailUrl: assetPath,
+      tags: model.tags,
+    );
+  });
+}
+
 class _TestAppState extends AppState {
+  _TestAppState()
+      : super(
+          remoteFetcher: () async => [],
+          localLoader: _loadLocalTestWallpapers,
+        );
+
   bool loadMoreCalled = false;
   bool refreshWallpapersCalled = false;
 

@@ -10,19 +10,35 @@ import 'package:provider/provider.dart';
 /// Signature for fetching remote wallpaper entries.
 typedef RemoteWallpaperFetcher = Future<List<WallpaperModel>> Function();
 
+/// Signature for loading local/bundled wallpaper entries.
+typedef LocalWallpaperLoader = Future<List<WallpaperModel>> Function();
+
 /// Global application state manager responsible for haptic preference,
 /// wallpaper asset loading, and notifying listeners of state updates.
 class AppState extends ChangeNotifier {
   /// Default constructor for [AppState].
   ///
-  /// An optional [remoteFetcher] can be injected for testing; by default it
-  /// queries Appwrite Cloud Storage via [AppwriteClient.fetchRemoteWallpapers].
-  AppState({RemoteWallpaperFetcher? remoteFetcher})
-      : _remoteFetcher = remoteFetcher ?? AppwriteClient.fetchRemoteWallpapers {
+  /// Optional [remoteFetcher] and [localLoader] callbacks can be injected for
+  /// testing; by default they query Appwrite Cloud Storage and load
+  /// `assets/wallpapers.json`.
+  AppState({
+    RemoteWallpaperFetcher? remoteFetcher,
+    LocalWallpaperLoader? localLoader,
+  })  : _remoteFetcher = remoteFetcher ?? AppwriteClient.fetchRemoteWallpapers,
+        _localLoader = localLoader ?? _defaultLocalLoader {
     _loadHapticsPreference();
   }
 
   final RemoteWallpaperFetcher _remoteFetcher;
+  final LocalWallpaperLoader _localLoader;
+
+  static Future<List<WallpaperModel>> _defaultLocalLoader() async {
+    final jsonString = await rootBundle.loadString('assets/wallpapers.json');
+    final List<dynamic> data = jsonDecode(jsonString) as List<dynamic>;
+    return data
+        .map((json) => WallpaperModel.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
 
   /// Convenience accessor to retrieve the [AppState] instance from the widget tree.
   /// Set [listen] to `false` when reading state outside of a widget's build method
@@ -93,11 +109,7 @@ class AppState extends ChangeNotifier {
 
     try {
       // Read the bundled wallpapers JSON file from application asset bundle
-      final jsonString = await rootBundle.loadString('assets/wallpapers.json');
-      final List<dynamic> data = jsonDecode(jsonString) as List<dynamic>;
-      final localWallpapers = data
-          .map((json) => WallpaperModel.fromJson(json as Map<String, dynamic>))
-          .toList();
+      final localWallpapers = await _localLoader();
 
       final localByUrl = <String, WallpaperModel>{
         for (final w in localWallpapers) w.imageUrl: w,
