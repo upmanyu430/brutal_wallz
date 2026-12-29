@@ -1,4 +1,4 @@
-package com.example.brutal_wallz
+package com.brutal_wallz.app
 
 import io.flutter.app.FlutterApplication
 import io.flutter.embedding.engine.FlutterEngine

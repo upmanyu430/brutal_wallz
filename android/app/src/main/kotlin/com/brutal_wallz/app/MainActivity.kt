@@ -1,4 +1,4 @@
-package com.example.brutal_wallz
+package com.brutal_wallz.app
 
 import android.app.WallpaperManager
 import android.content.Context
